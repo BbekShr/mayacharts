@@ -18,7 +18,7 @@ const spec = {
 test("a linked shell paints styled before the element loads and is styled once after", async ({
   page,
 }) => {
-  const { renderShell } = (await import("../dist/index.js")) as typeof import("../src/index.ts");
+  const { renderShell } = await import("../src/index.ts");
   const html = `<!doctype html><body>${[0, 1, 2].map(() => renderShell(spec, { stylesheet: "/maya.css" })).join("")}</body>`;
   let sheetHits = 0;
   await page.route("http://shell.test/**", (route) => {
@@ -49,6 +49,11 @@ test("a linked shell paints styled before the element loads and is styled once a
       };
     });
   await page.waitForLoadState("load");
+  // A <link> in a shadow root does not block rendering: Firefox can paint the marks before the
+  // sheet applies, then the fill transition runs. Probe once it has settled.
+  await page.waitForFunction(
+    () => document.querySelector("maya-chart")!.shadowRoot!.getAnimations().length === 0,
+  );
   const before = await probe();
   expect(before.defined).toBe(false);
   expect(before.fill).not.toBe("rgb(0, 0, 0)");
