@@ -365,4 +365,25 @@ describe("tint and neutral", () => {
     const s = renderParts({ ...sb, data: many }).svg;
     expect(s).toContain("data-neu");
   });
+
+  describe("sunburst donut", () => {
+    const donut: ChartSpec = { type: "sunburst", path: ["g"], y: "v", data };
+    const parts = (s: ChartSpec) => renderParts(s, { width: 420, height: 300 });
+    it("labels: false keeps the centre total and drops the arc names", () => {
+      const { svg } = parts({ ...donut, labels: false });
+      expect(svg).toContain(">115<");
+      expect(svg).not.toContain(">A<");
+    });
+    it("legend: true lists each slice with value and share; absent by default", () => {
+      expect(parts(donut).legend).toBe("");
+      const l = parts({ ...donut, legend: true }).legend;
+      expect(l).toContain("B 40 · 35%");
+      expect(l).toContain("C 35 · 30%");
+      expect(l.indexOf("B 40")).toBeGreaterThan(l.indexOf("A 40"));
+      expect(l.indexOf("C 35")).toBeGreaterThan(l.indexOf("B 40"));
+    });
+    it("legend: right sets the placement", () => {
+      expect(parts({ ...donut, legend: "right" }).legendAt).toBe("right");
+    });
+  });
 });

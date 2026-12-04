@@ -12,8 +12,6 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 - **New types in an opt-in `mayacharts/stat` module**: donut, funnel, then box plot and histogram (about 400 to 600 B each, own budget). 100% stack (`stack: "percent"`, about 100 B core) and per-field `aggregate` / `cumulative: true` (50 to 70 B) also wait on budget. Owner: human.
 - **Bar race label placement**: values centred in one-colour bars read as a default; a Flourish-style race needs value-at-tip labels. Owner: human, then chart designer.
 
-- **Unnamed scatter keys are row indexes**, so prepending data moves a selection to another dot. Changing it is a key contract change. Owner: human, then core engineer.
-- **Named and unnamed rows share keys** (2026-10-27 deep, CONFIRMED): `nameId` (`src/core/svg.ts:52-60`) returns the row index for an unnamed row and the name otherwise, so a row named "2" and the unnamed row at index 2 both key as `~2` (units, scatter, beeswarm, boxplot dots). On an update one dot flies from the other's place. Fix: `"#" + i` for unnamed rows (a key grammar change that moves every unnamed key, so `selected` set by a host on an unnamed chart changes too) or skip ids already in `seen`. Decide with the item above. Owner: human, then core engineer.
 - **A negative Other bucket draws nothing** (2026-10-27 deep, CONFIRMED): `{type:"bar", limit:2, sort:"desc"}` over [-50, 1, 2, 3] gives an Other rect `data-f="-49" height="0"` on a 0..3 axis, because the roll-up never sets the domain (DESIGN NOTE, `bar.ts:142-147`). Options: let an opposite-sign Other widen the domain, or draw an edge marker. Contract change. Owner: human, then chart designer.
 
 - **Zero rows reject treemap, sunburst, sankey and chord** (`non-positive-value`). One 0 in a BI extract fails the whole chart; skipping zeros like nulls changes the error contract. Owner: human, then core engineer.
@@ -25,6 +23,9 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 - **Lazy validate error path** (2026-10-12, BibekTS #78-#93): `validate.ts` is about 18 KB gzip of index.js, mostly error and hint code that only runs on a bad spec. A lazily loaded chunk could save 8 to 12 KB on index and element; it changes the bundle layout. Owner: human, then core engineer.
 
 ## Open
+
+- **Sunburst legend shares round per slice** (2026-12-04): a drilled ring can list 63% and 38% (101%); largest-remainder rounding would fix it. Owner: chart designer.
+- **`id` render option and shell `stylesheet` on Firefox**: `e2e/inline-svg.spec.ts` and `e2e/shell-stylesheet.spec.ts` ran on chromium and webkit only (Firefox does not launch under Playwright on the owner's machine); confirm the `@scope` sheet in CI. Owner: release manager.
 
 - **README gauge picture**: the README gallery grid has no gauge (needs `scripts/readme-shots.mjs`). Owner: chart designer. [verified 2026-11-05 @1653abb]
 - **README size figures are not checked**: `test/docs-facts.test.ts` (2026-10-10) checks counts, the module table, option type lists, tokens and error ids, but the KB figures need a build; a check in `scripts/size.mjs` against `dist/` (within 0.2 KB) would close it. That file is a guarded quality gate. Owner: human, then core engineer.

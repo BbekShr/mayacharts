@@ -301,6 +301,7 @@ const sunburst: Mark = {
     const names = spec.labels !== false; // on unless turned off: a sunburst without names is unreadable
     let marks = "";
     let labels = "";
+    let legend = "";
     const walk = (
       n: Node,
       a0: number,
@@ -324,6 +325,9 @@ const sunburst: Mark = {
           spread(ctx, n.depth, i, sib) ??
           (a["data-tone"] || a["data-q"] ? null : shade(n.depth + spec.drilled.length));
         marks += circle(a, rm, a0 + pad / 2, span - pad);
+        // spec.legend: the innermost ring, each slice with its value and share (static: a sunburst has no series to hide).
+        if (n.depth === 1 && spec.legend)
+          legend += `<span${a["data-s"] === null ? "" : ` data-s="${a["data-s"]}"`}${a["data-lt"] == null ? "" : ` data-lt="${a["data-lt"]}"`}><i></i>${esc(n.name)} ${esc(ctx.fmt(spec.y, n.value))} · ${share}</span>`;
         // Label along the arc (upright, cut to what fits: the whole name or 4 characters at least),
         // else along the radius, else none. Depth 1 sits on a full-strength fill: dark ink.
         const sw = span - pad;
@@ -399,9 +403,15 @@ const sunburst: Mark = {
       0,
       360,
     );
-    if (names && text(name) <= 2 * w - 8 && text(f) <= 2 * w - 8)
+    // labels: false hides the arc names only; the centre total stays.
+    if (text(name) <= 2 * w - 8 && text(f) <= 2 * w - 8)
       ctx.label(cx, cy - 8, name, "center") && ctx.label(cx, cy + 8, f, "center");
-    return { marks, hits: "", labels };
+    return {
+      marks,
+      hits: "",
+      labels,
+      legend: legend && `<div class="maya-legend" data-maya="legend">${legend}</div>`,
+    };
   },
 };
 

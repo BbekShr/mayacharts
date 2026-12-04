@@ -20,7 +20,8 @@ The following are covered by semantic versioning:
 - Spec: chart types `boxplot`, `funnel`, `weave`, `units`, `orbit`, `constellation` and `gauge` and `list`, `stack: "percent"`, and `colorBy` thresholds `{ target, warn, better }`
 - `mayacharts/host` (`maya.host` in the global builds): the adapter function names and the spec they return
 - Class names: `.maya-*` available for host styling
-- Exported functions: `render`, `renderShell`, `renderParts`, `validateSpec`, `registerTheme`
+- Exported functions and values: `render`, `renderShell`, `renderParts`, `validateSpec`, `registerTheme`, `css` (the stylesheet string, the same text as `theme.css`)
+- Render options: `width`, `height`, `view`, `selected`, `nonce` (renderShell), `id` (render only; a scoped, collision-free light-DOM SVG), `stylesheet` (renderShell only; link one shared sheet instead of inlining it) and `static` (render and renderShell; drops hover targets)
 - `mayacharts/themes`: the `themes` object and its theme names, registered on import and as `maya.themes` in `maya.global.js` (token values may be retuned in any minor version)
 - Data identity: the row pass is cached per `spec.data` array, so a host that edits a middle row in place must pass a new array to see the change; a different length, first row or last row is noticed. `Parts.warnings` lists what the chart did on its own (the bar roll-up into Other)
 
@@ -31,6 +32,14 @@ SVG nesting and geometry, class order, internal file layout, and anything not li
 ## Pre-1.0 (current)
 
 Minor versions may contain breaking changes. Breaking changes are always listed under "Breaking" in CHANGELOG.md.
+
+## Road to 1.0
+
+1.0 is cut when everything in "Public API" above has gone 4 to 6 weeks without a breaking change. The clock starts with the release that carries the last planned break:
+
+- Unnamed rows are keyed `#<index>`, so a row named "2" and the unnamed row at index 2 no longer share a `data-key`.
+
+Changes that only relax an error or adjust geometry, labels or colour do not restart the clock.
 
 ## From 1.0
 

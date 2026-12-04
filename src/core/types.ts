@@ -307,9 +307,9 @@ export interface ChartSpec<R extends object = Row> {
         readonly previous?: string | number;
       }
     | Readonly<Partial<Record<Field<R>, Field<R>>>>;
-  /** Which change lines a kpi prints under the headline, in this order: "previous" (the previous category), "was" (spec.was), "target" (colorBy target; the bullet and status stay). `[]` prints none. Default all three. kpi only.
+  /** Which change lines a kpi prints under the headline, in this order: "previous" (the previous category), "was" (spec.was), "target" (colorBy target; the bullet and status stay), "first" (the first point of the series to the last). `[]` prints none. Default previous, was and target. kpi only.
    * @example compare: ["was"] */
-  compare?: readonly ("previous" | "was" | "target")[];
+  compare?: readonly ("previous" | "was" | "target" | "first")[];
   /** How a kpi headline moves to a new number (element only; off under reduced motion): "count" counts up, "roll" rolls each digit like an odometer. Default "count". kpi only.
    * @example numberMotion: "roll" */
   numberMotion?: "count" | "roll";
@@ -362,7 +362,7 @@ export interface ChartSpec<R extends object = Row> {
   /** Display names by field: axis titles (shown only when set), tooltip, legend, table.
    * @example titles: { revenue: "Revenue ($)" } */
   titles?: Readonly<Partial<Record<Field<R>, string>>>;
-  /** Formatted values on marks. Default false (heatmap: true when cells are ≥ 24 px; treemap and sunburst: names, marimekko: shares, true).
+  /** Formatted values on marks. Default false (heatmap: true when cells are ≥ 24 px; treemap and sunburst: names, marimekko: shares, true). Sunburst: `false` hides the arc names and keeps the centre total.
    * @example labels: true */
   labels?: boolean;
   /** Localised UI strings with `{0}` placeholders; each key's own doc (hover, or "Text keys" in llms.txt) says which string it controls.
@@ -424,7 +424,7 @@ export interface ChartSpec<R extends object = Row> {
   /** Hover/keyboard tooltip. Default true. `{ fields }` adds those fields as rows (also data table columns), formatted by `format`; where rows combine (bar, line, area, heatmap, dumbbell) numeric fields combine by `aggregate`, and `{ field, ratio: [num, den] }` shows sum(num) / sum(den) under the name `field` (titles and format key it; it need not be in the rows). fields: bar line area scatter heatmap dumbbell beeswarm gauge (combined over every row).
    * @example tooltip: false or tooltip: { fields: ["units", { field: "price", ratio: ["sales", "units"] }] } */
   tooltip?: boolean | { readonly fields: readonly TipField<Field<R>>[] };
-  /** Legend; clicking toggles series. "top", "bottom" or "right" places it (true is "top"). Default: true when `series` is set, and for waffle, hexmap (colour ramp) and units (toggles groups).
+  /** Legend; clicking toggles series. "top", "bottom" or "right" places it (true is "top"). Sunburst: lists the innermost ring's slices with value and share (not clickable). Default: true when `series` is set, and for waffle, hexmap (colour ramp) and units (toggles groups).
    * @example legend: "right" */
   legend?: boolean | "top" | "bottom" | "right";
   /** Line and area: name each series at its right end and drop the legend (keep it with `legend: true`). Default true.
@@ -522,6 +522,15 @@ export interface RenderOptions {
   selected?: readonly Sel[];
   /** CSP nonce for the shell's `<style>` (renderShell). */
   nonce?: string;
+  /** render() only: puts this id on the root `<svg>`, prefixes the ids inside it (`sales-a0`) and scopes the embedded stylesheet to it, so the SVG can sit in a page's own DOM beside other charts. A letter, then letters, digits, `-` or `_`; renderParts and renderShell reject it (a shadow root isolates ids).
+   * @example render(spec, { id: "sales" }) */
+  id?: string;
+  /** renderShell only: a URL for the shared stylesheet (`dist/theme.css`). The shell's shadow root gets `<link rel="stylesheet" href>` instead of the inline `<style>` holding the whole sheet, so many shells on a page download one cached file; the small `.maya{}` override block stays inline. A path or an http(s) URL; other schemes are rejected. render() and renderParts reject it.
+   * @example renderShell(spec, { stylesheet: "/maya.css" }) */
+  stylesheet?: string;
+  /** render() and renderShell: for charts that never hydrate. Drops the hover targets (the hits group, the crosshair, a line's point dots, `tabindex`); marks, labels, `<title>`, `<desc>` and the hidden data table stay. renderParts rejects it.
+   * @example render(spec, { static: true }) */
+  static?: boolean;
 }
 
 /* Events dispatched by <maya-chart> (bubbles, composed; never include the spec). */
@@ -590,7 +599,7 @@ export interface ResolvedSpec {
   /** spec.toggle (kpi, gauge): a kpi draws the active measure only. */
   toggle: boolean;
   /** kpi change lines to print, in order (default all three). */
-  compare: readonly ("previous" | "was" | "target")[];
+  compare: readonly ("previous" | "was" | "target" | "first")[];
   /** Gauge sweep in degrees (default 180). */
   arc: 180 | 270 | 360;
   /** Index of `y` in `measures`. */
