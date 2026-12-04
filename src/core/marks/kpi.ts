@@ -28,11 +28,14 @@ function tile(ctx: MarkCtx, f: string, si: number, multi: boolean, B: number[]) 
       : sum(f);
   const L = X + PAD;
   const iw = W - 2 * PAD;
+  // A short tile of several measures (under 100 px) tightens its vertical padding and title row so the first change line survives.
+  const V = multi && H < 100 ? 4 : PAD;
+  const T = V < PAD ? 16 : 20;
   const text = (a: Parameters<typeof el>[1], s: string) =>
     el("text", { ...a, "dominant-baseline": "hanging", x: L }, s);
   const title = multi
     ? text(
-        { "data-kpi": "of", y: Y + PAD, "font-size": 12 },
+        { "data-kpi": "of", y: Y + V, "font-size": 12 },
         esc(clip(spec.titles.get(f) ?? f, Math.floor(iw / 6.6))),
       )
     : "";
@@ -43,7 +46,7 @@ function tile(ctx: MarkCtx, f: string, si: number, multi: boolean, B: number[]) 
       labels:
         title +
         text(
-          { "data-kpi": "of", y: Y + PAD + (multi ? 22 : 0), "font-size": 12 },
+          { "data-kpi": "of", y: Y + V + (multi ? T + 2 : 0), "font-size": 12 },
           esc(ctx.t("noData")),
         ),
       grid: "",
@@ -137,17 +140,19 @@ function tile(ctx: MarkCtx, f: string, si: number, multi: boolean, B: number[]) 
   for (const c of spec.compare) {
     if (c === "previous") last && prev && compare(prev.value, ctx.fmt(spec.x, cats[prev.ci]));
     else if (c === "was") wf && compare(wasV, spec.titles.get(wf) ?? wf);
-    else if (target !== null)
+    else if (c === "first") {
+      const f0 = live[0];
+      if (f0 && f0.value !== last!.value) compare(f0.value, ctx.fmt(spec.x, cats[f0.ci]));
+    } else if (target !== null)
       compare(target, `${ctx.t("target")} ${ctx.fmt(f, target)}`, status, ctx.t("target"));
   }
 
   // A small box drops comparisons from the bottom, then shrinks the headline to what is left,
   // then drops the status word (18 px) rather than let the headline fall under 16 px. Never overlap.
   let showStatus = target !== null;
-  const room = () =>
-    H - 2 * PAD - (multi ? 20 : 0) - (target === null ? 0 : showStatus ? 32 : 14) - 4;
+  const room = () => H - 2 * V - (multi ? T : 0) - (target === null ? 0 : showStatus ? 32 : 14) - 4;
   let k = lines.length;
-  while (k && fs0 + 16 * k > room()) k--;
+  while (k && fs0 + (V < PAD ? 14 : 16) * k > room()) k--;
   if (Math.min(fs0, room()) < 16) showStatus = false;
   const fs = r(Math.max(16, Math.min(fs0, room())));
 
@@ -155,7 +160,7 @@ function tile(ctx: MarkCtx, f: string, si: number, multi: boolean, B: number[]) 
   let labels = title;
   let grid = "";
   let hits = "";
-  let top = Y + PAD + (multi ? 20 : 0);
+  let top = Y + V + (multi ? T : 0);
   let head = text(
     {
       "data-maya": "mark",
@@ -185,12 +190,12 @@ function tile(ctx: MarkCtx, f: string, si: number, multi: boolean, B: number[]) 
             `<tspan data-tone="${c.tone}" aria-hidden="true" dominant-baseline="hanging">${c.a}</tspan>` +
             esc(c.s.slice(at + 1)),
     );
-    top += 16;
+    top += V < PAD ? 14 : 16;
   });
   const rowTop = top; // where the period caption sits when there is no sparkline to anchor it to
   top += 18;
 
-  let bottom = Y + H - PAD;
+  let bottom = Y + H - V;
   const hasSpark = cats.length >= 3 && bottom - (target === null ? 0 : 38) - top >= 28;
   let lim = bottom; // the caption of a sparkline-less tile must end above this
   if (target !== null) {

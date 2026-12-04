@@ -457,4 +457,41 @@ describe("heroSize is a cap (M2 H5)", () => {
     expect(tone("{1} ({2}) vs {3}")).toBeUndefined();
     expect(d("{1} ({2}) vs {3}")[1]).toContain("vs");
   });
+  it('compare "first" states the change from the first point, in compare order', () => {
+    const s = svg({ ...base, compare: ["first", "previous"] });
+    expect(delta(s)![1]).toBe("▲ +10 (+10%) vs Jan");
+    expect(s).toContain("vs Mar");
+    expect(s.indexOf("vs Jan")).toBeLessThan(s.indexOf("vs Mar"));
+  });
+  it('compare "first" prints nothing for fewer than 2 points', () => {
+    expect(svg({ ...base, data: base.data.slice(0, 1), compare: ["first"] })).not.toContain(
+      'data-kpi="delta"',
+    );
+  });
+  it("four measures in a 375 x 150 box keep every headline and change line, none overlapping", () => {
+    const s = svg(
+      {
+        type: "kpi",
+        x: "m",
+        y: ["a", "b", "c", "d"],
+        compare: ["first"],
+        data: months.map((m, i) => ({ m, a: 1 + i, b: 5 - i, c: 9 + i, d: 4 + (i % 2) })),
+      },
+      { width: 375, height: 150 },
+    );
+    expect([...s.matchAll(/data-kpi="delta"/g)]).toHaveLength(4);
+    // Each tile is 75 px tall: its change line ends inside it.
+    const ys = [...s.matchAll(/data-kpi="delta"[^>]* y="([\d.]+)"/g)].map((m) => +m[1]!);
+    expect(ys.every((y) => y + 12 <= 75 || (y >= 75 && y + 12 <= 150))).toBe(true);
+  });
+  it('compare "first" prints nothing when the last value equals the first', () => {
+    const s = svg({
+      type: "kpi",
+      x: "m",
+      y: "v",
+      compare: ["first"],
+      data: months.map((m, i) => ({ m, v: i % 3 ? 12 : 10 })),
+    });
+    expect(s).not.toMatch(/vs Jan/);
+  });
 });

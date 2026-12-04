@@ -37,7 +37,7 @@ describe("units", () => {
 
   it("keys by row index without a name field and by name%232 for repeats", () => {
     const { name: _n, ...bare } = spec as ChartSpec & { name?: string };
-    expect(dots(render(bare as ChartSpec)).map((d) => attr(d, "data-key"))[3]).toBe("u~3");
+    expect(dots(render(bare as ChartSpec)).map((d) => attr(d, "data-key"))[3]).toBe("u~%233");
     const dup = render({ ...spec, data: [data[0]!, data[0]!] });
     expect(dots(dup).map((d) => attr(d, "data-key"))).toEqual(["u~c0", "u~c0%232"]);
   });

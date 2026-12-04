@@ -4,6 +4,37 @@ All notable changes to mayaCharts are documented here.
 
 The format is based on Keep a Changelog and adheres to semantic versioning. Breaking changes are called out explicitly pre-1.0.
 
+## Unreleased
+
+### Added
+
+- `render(spec, { id })`: puts `id` on the root svg, prefixes the ids inside it (`sales-a0`) and wraps the embedded stylesheet in an `@scope` that reaches only that svg, so a static chart can sit in a page's own DOM beside other charts and content (#116). `renderParts` and `renderShell` throw `invalid-option` for it. Output without `id` is unchanged.
+- `import { css } from "mayacharts"` (and `maya.css` in the global builds): the stylesheet string that `render()` embeds, the same text as `theme.css` (#116).
+- `renderShell(spec, { stylesheet: "/maya.css" })`: the shell's shadow root links one shared stylesheet instead of inlining the whole sheet, so twelve shells on a page download one cached file (12 shells: 418 KB raw and 84 KB gzip before, 42 KB and 1.4 KB after, and the served sheet is cached). A path or an `http(s)` URL; other schemes throw `invalid-option`. `render()` and `renderParts` reject it (#116).
+- `render(spec, { static: true })` and `renderShell(spec, { static: true })` for charts that never hydrate: drops the hits group contents, the crosshair, a line's point dots (an annotated one stays) and `tabindex`; marks, labels, `<title>`, `<desc>` and the data table stay. A 200 x 44 sparkline of 90 points: 16.9 KB without its stylesheet, 2.1 KB with `static` (3.8 KB and 1.0 KB gzip). `renderParts` rejects it (#116).
+- kpi `compare` takes `"first"`: the change from the first point of the series to the last, worded like the other change lines ("vs Jan"). The default stays previous, was and target (#116).
+- A sunburst takes `legend` (`true`, `"top"`, `"bottom"` or `"right"`): the innermost ring's slices, each with its value and share. The items are not toggles (#116).
+- The element's `spec` property accepts a JSON string, parsed like the `spec` attribute (React 19 assigns `spec={JSON.stringify(spec)}` as a property).
+
+### Breaking
+
+- Sunburst `labels: false` hides the arc names and keeps the centre total, which it used to hide too. Hosts that used `labels: false` to hide the total must now drop the total another way (the total is the chart's answer).
+- An unnamed row is keyed `#<index>` instead of `<index>` (in `data-key` it reads `%23<index>` after encoding). This touches `units`, `beeswarm`, boxplot outlier dots, `constellation` and a scatter with a `name` field whose names are null. Hosts that set `selected` or read `data-key` on those rows must follow.
+
+### Changed
+
+- A multi-measure kpi tile under 100 px tall uses tighter padding and line steps, so four measures at 375 x 150 px keep the headline and the first change line; the sparkline drops first (#116).
+
+### Fixed
+
+- Importing `mayacharts/element` on a runtime without a DOM (Node, a Next.js server render) no longer throws; it does nothing there and defines the element in the browser (#116).
+- A row named "2" and the unnamed row at index 2 no longer share a key, so an update no longer flies one dot from the other's place and `selected` is unambiguous. The unnamed key also steps aside for a real name such as "#2".
+
+### Docs
+
+- README and docs.html: a "Next.js and React Server Components" entry (server-safe import, object prop, JSON child, `renderShell` and `render(spec, { id })` for first-HTML content, theme tokens and `color-scheme`).
+- Known ceilings: the sunburst legend, and the repeated stylesheet in every `renderShell`, with measured gzip and brotli sizes, and why there is no `mayacharts/react`.
+
 ## 0.18.3 - 2026-11-18
 
 ### Fixed

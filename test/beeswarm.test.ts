@@ -60,7 +60,7 @@ describe("beeswarm", () => {
     expect(new Set(keys).size).toBe(60);
     const { name: _n, ...noName } = spec;
     const bare = dots(svg(noName)).find((t) => t.includes('data-c="4"'))!;
-    expect(bare).toContain('data-key="~4"');
+    expect(bare).toContain('data-key="~%234"');
     expect(bare).toContain('data-x="West"');
   });
   it("dots draw no hit rects (the tooltip picks the nearest dot)", () => {

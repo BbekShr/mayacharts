@@ -791,12 +791,13 @@ maya.host.columns({ schema: ["Item", "Sales"], data: [["Shirts", 10]] },
             </tr>
             <tr>
               <td><a class="spec-anchor" id="compare"></a><code>compare</code></td>
-              <td>("previous" / "was" / "target")[]</td>
+              <td>("previous" / "was" / "target" / "first")[]</td>
               <td>kpi</td>
               <td>
                 Which change lines print under the headline, in this order: previous (the previous
-                category), was (spec.was), target (colorBy target; the bullet and status stay). []
-                prints none. Default all three
+                category), was (spec.was), target (colorBy target; the bullet and status stay),
+                first (the first point of the series to the last). [] prints none. Default previous,
+                was and target
               </td>
             </tr>
             <tr>
@@ -1059,7 +1060,10 @@ maya.host.columns({ schema: ["Item", "Sales"], data: [["Shirts", 10]] },
               <td>
                 false (heatmap: true at ≥24 px; treemap, sunburst: names; marimekko: shares; true)
               </td>
-              <td>Formatted value on marks</td>
+              <td>
+                Formatted value on marks. Sunburst: false hides the arc names and keeps the centre
+                total
+              </td>
             </tr>
             <tr>
               <td><a class="spec-anchor" id="text"></a><code>text</code></td>
@@ -1897,7 +1901,8 @@ maya.host.columns({ schema: ["Item", "Sales"], data: [["Shirts", 10]] },
                 Legend; clicking toggles series (default true when series is set, and for waffle,
                 hexmap and units, where it toggles groups). A position places it; true is "top".
                 Line and area charts drop the legend when direct end labels show, unless legend is
-                set explicitly.
+                set explicitly. Sunburst: lists the innermost ring's slices with value and share
+                (not clickable).
               </td>
             </tr>
             <tr>
@@ -3022,11 +3027,51 @@ await chart.settled; // drawn and still</code></pre>
         </p>
         <p>
           Server rendering:
-          <code>renderShell(spec, { width, height, view, selected, nonce })</code> returns a
-          <code>&lt;maya-chart&gt;</code> with a Declarative Shadow DOM and a JSON child that holds
-          only the fields the chart uses. It works without JS and hydrates when the element loads.
-          <code>render(spec, opts)</code> returns a bare SVG and <code>renderParts</code> returns
-          the pieces. Core never touches <code>window</code> or <code>document</code>.
+          <code
+            >renderShell(spec, { width, height, view, selected, nonce, stylesheet, static })</code
+          >
+          returns a <code>&lt;maya-chart&gt;</code> with a Declarative Shadow DOM and a JSON child
+          that holds only the fields the chart uses. It works without JS and hydrates when the
+          element loads. <code>render(spec, opts)</code> returns a bare SVG and
+          <code>renderParts</code> returns the pieces. Core never touches <code>window</code> or
+          <code>document</code>.
+        </p>
+        <p>
+          <code>render(spec, { id: "sales" })</code> is for a static chart in a page's own DOM. It
+          puts the id on the root <code>&lt;svg&gt;</code> (a letter, then letters, digits,
+          <code>-</code> or <code>_</code>), prefixes the ids inside it (<code>sales-a0</code>) and
+          scopes the embedded stylesheet with <code>@scope</code> to that SVG, so it does not
+          restyle the page and two charts keep their own gradients. Without <code>id</code> the
+          output is unchanged. <code>renderParts</code> and <code>renderShell</code> throw
+          <code>invalid-option</code> for it, because a shadow root already isolates ids.
+          <code>import { css } from "mayacharts"</code> gives the stylesheet string
+          <code>render()</code> embeds (the same text as <code>theme.css</code>).
+        </p>
+        <p>
+          <code>renderShell(spec, { stylesheet: "/maya.css" })</code> puts a
+          <code>&lt;link rel="stylesheet"&gt;</code> in the shell's shadow root instead of the
+          inline sheet, so many shells on a page download one cached file; serve
+          <code>theme.css</code> at that URL. It takes a path or an http(s) URL, and the colour
+          overrides stay inline. <code>static: true</code> (<code>render</code> and
+          <code>renderShell</code>) is for charts that never hydrate: it drops the hover targets,
+          the crosshair, a line's point dots and <code>tabindex</code>, and keeps marks, labels, the
+          title, the description and the data table. <code>render</code> and
+          <code>renderParts</code> reject <code>stylesheet</code>; <code>renderParts</code> rejects
+          <code>static</code>.
+        </p>
+        <p>
+          Next.js and React Server Components: importing <code>mayacharts/element</code> on a
+          runtime without a DOM does nothing and does not throw; the element is defined in the
+          browser. Use it in a <code>"use client"</code> component and pass the spec as an object
+          prop. React does not serialise object props on custom elements during server rendering, so
+          the chart then draws after hydration. For a chart in the first HTML, use a
+          <code>&lt;script type="application/json"&gt;</code> that is a direct child of
+          <code>&lt;maya-chart&gt;</code> (the element reads it; the <code>spec</code> property wins
+          over it), or server markup from <code>renderShell(spec)</code> or
+          <code>render(spec, { id })</code>. The <code>spec</code> property also accepts a JSON
+          string, parsed like the attribute. Put theme tokens in global CSS as
+          <code>maya-chart { --maya-accent: #0b6; }</code>; the page's <code>color-scheme</code>
+          decides light or dark.
         </p>
         <p>
           Security: every string is escaped, spec CSS values pass an allowlist, there are no inline

@@ -534,7 +534,7 @@
  *   The tooltip reads its content from these attributes; the element never sees rows.
  *
  * Key grammar (svg.ts key(...parts)): each part encodeURIComponent'ed with `~` -> %7E,
- *   joined by `~`. Band `S~C`; line/area `l~S`/`a~S`; scatter `S~name(#n)` or index;
+ *   joined by `~`. Band `S~C`; line/area `l~S`/`a~S`; scatter `S~name(#n)` or the row index (a scatter with a name field: unnamed rows key `#<index>`, as in units, beeswarm, boxplot outliers and constellation);
  *   bar y2 line `l~\u0000y2`, its points `\u0000y2~C` (NUL cannot be a series key prefix); bar
  *   was ghost `\u0000was~S~C`; weave segment `w~S~i`; units dot `u~NAME`; constellation star `c~NAME`;
  *   hierarchy `h~p0~p1…`; sankey node `n~depth~name`, link `k~depth~src~dst` (depth in the whole path, so a drill keeps them); hexmap
@@ -653,7 +653,11 @@
  *   The tooltip glides between marks (FLIP on its own box, transform only).
  *
  * Fills: non-stacked area and kpi carry `<defs>` in the grid group with one
- *   linearGradient per visible slot (`maya-a0`..`maya-a7`, data-s for its colour). The svg
+ *   linearGradient per visible slot (`maya-a0`..`maya-a7`, data-s for its colour; render(spec, { id: "sales" })
+ *   names them `sales-a0`.. and puts id="sales" on the root svg, and wraps its embedded sheet as
+ *   `@scope (:has(>#sales)) to (:not(#sales,#sales *)){...}` with `#maya-a` rewritten, so the svg can sit
+ *   in a page's own DOM: scope root = its parent, limit = every other child of it; renderParts and
+ *   renderShell reject `id`). The svg
  *   carries data-stack when stacked (separated bar segments, opaque stacked areas).
  *
  * Layout (layout.ts frame()): no text measurement exists in Node, so axis label widths are
@@ -1350,7 +1354,13 @@ function build(
       // Keys gain the panel's value as a first part, so they are unique across panels.
       svgs += build(
         dom ? { ...p, yDomain: dom } : p,
-        { width: box.w, height: box.h, view: pv },
+        {
+          width: box.w,
+          height: box.h,
+          view: pv,
+          ...(opts?.id && { id: opts.id }),
+          ...(opts?.static && { static: true }),
+        },
         null,
         box,
       ).svg.replaceAll(' data-key="', ` data-key="${key(v)}~`);
@@ -1593,7 +1603,7 @@ function build(
         warnings.push(`table expand: ${e.message.split("\n")[0]}`);
       }
     // Area fills fade toward the baseline: one gradient per visible slot, kept in the grid group
-    // (the marks group holds keyed marks only). ponytail: fixed ids, see NON-FEATURES.
+    // (the marks group holds keyed marks only). ids are `maya-a<n>`, or `<opts.id>-a<n>` (render only).
     const fades =
       (s.type === "area" && !s.stack) || s.type === "kpi"
         ? el(
@@ -1603,7 +1613,7 @@ function build(
               .map((n) =>
                 el(
                   "linearGradient",
-                  { id: `maya-a${n}`, "data-s": n, x1: 0, y1: 0, x2: 0, y2: 1 },
+                  { id: `${opts?.id ?? "maya"}-a${n}`, "data-s": n, x1: 0, y1: 0, x2: 0, y2: 1 },
                   `<stop offset="0" stop-opacity=".34"/><stop offset="1" stop-opacity=".02"/>`,
                 ),
               )
@@ -1614,11 +1624,14 @@ function build(
       g("grid", fades + (m.grid ?? f?.grid ?? "")) +
       g("axis-y", f?.ay ?? "") +
       g("axis-x", f?.ax ?? "") +
-      g("marks", m.marks) +
+      g(
+        "marks",
+        opts?.static && m.marks.includes('data-maya="line"') ? m.marks.replace(DOT, "") : m.marks,
+      ) +
       (rules && g("rules", rules)) +
       g("labels", (m.labels ?? "") + labels) +
-      g("cross", m.cross ?? "") +
-      g("hits", m.hits) +
+      (opts?.static ? "" : g("cross", m.cross ?? "")) +
+      g("hits", opts?.static ? "" : m.hits) +
       sub;
   }
 
@@ -1647,6 +1660,7 @@ function build(
   const svg = el(
     "svg",
     {
+      id: at ? null : opts?.id,
       class: at ? null : sheet === null ? "maya-svg" : "maya-root maya-svg",
       // A table row's sub-chart: a nested svg placed in the table's svg.
       "data-maya": at ? (at.facet === undefined ? "expand" : "panel") : null,
@@ -1659,12 +1673,12 @@ function build(
       height: svgH,
       // A table has focusable sort headers, which an img role would hide (children presentational).
       role: s.type === "table" || (s.facet && !empty) ? "figure" : "img",
-      // Standalone SVGs may share a page, so they can't use fixed ids; shadow roots scope them.
+      // Standalone SVGs may share a page: render(spec, { id }) names the root and prefixes its ids; shadow roots scope them.
       // aria-label, not a <title>, in the element path: a root <title> pops the browser's own
       // tooltip over every hover. A standalone svg keeps the <title> too, for file viewers.
       "aria-label": titleText(s),
       "aria-describedby": sheet === null && !at ? "maya-d" : null,
-      tabindex: (sheet === null && !at) || at?.facet !== undefined ? "0" : null,
+      tabindex: !opts?.static && ((sheet === null && !at) || at?.facet !== undefined) ? "0" : null,
       style: sheet === null ? null : style || null,
       "data-plot": `${r(plot.x)} ${r(plot.y)} ${r(plot.w)} ${r(plot.h)}`,
       ...f?.attrs,
@@ -1868,19 +1882,47 @@ function build(
   };
 }
 
+// A line's point circles are invisible until hovered (theme.ts [data-pt]) except an annotated one; static output drops the rest.
+const DOT = /<circle data-maya="mark"(?![^>]*data-last)[^>]*\/>/g;
+const WHERE = { id: "render()", stylesheet: "renderShell()", static: "render() and renderShell()" };
+/** Options that belong to one entry point: the others reject them. */
+function ban(o: RenderOptions | undefined, who: string, ...ks: (keyof typeof WHERE)[]) {
+  for (const k of ks)
+    if (o?.[k] !== undefined)
+      fail(
+        "invalid-option",
+        `options.${k}`,
+        `options.${k} belongs to ${WHERE[k]}; ${who} does not take it.`,
+      );
+}
+
 export function renderParts<R extends object = Row>(
   spec: ChartSpec<R> | ChartSpec,
   opts?: RenderOptions,
 ): Parts {
+  ban(opts, "renderParts", "id", "stylesheet", "static");
   return build(spec as unknown as ChartSpec, opts, null);
 }
 
-/** Standalone SVG string with an embedded stylesheet. */
+/**
+ * Standalone SVG string with an embedded stylesheet. With `opts.id` the sheet is wrapped in an
+ * @scope whose root is the svg's parent and whose limit is everything in it but the svg, so no
+ * rule reaches the page; a bare @scope(#id) would skip the root svg's own rules.
+ */
 export function render<R extends object = Row>(
   spec: ChartSpec<R> | ChartSpec,
   opts?: RenderOptions,
 ): string {
-  return build(spec as unknown as ChartSpec, opts, css).svg;
+  validateOptions(opts);
+  ban(opts, "render", "stylesheet");
+  const id = opts?.id;
+  return build(
+    spec as unknown as ChartSpec,
+    opts,
+    id === undefined
+      ? css
+      : `@scope (:has(>#${id})) to (:not(#${id},#${id} *)){${css.replaceAll("#maya-a", `#${id}-a`)}}`,
+  ).svg;
 }
 
 /** Inner shadow-root markup, shared by renderShell and the element. Fixed slot order. */
@@ -1955,7 +1997,9 @@ export function renderShell<R extends object = Row>(
   spec: ChartSpec<R> | ChartSpec,
   opts?: RenderOptions,
 ): string {
-  const p = renderParts(spec, opts);
+  ban(opts, "renderShell", "id");
+  const p = build(spec as unknown as ChartSpec, opts, null);
+  const href = opts?.stylesheet;
   const json = JSON.stringify(project(spec as unknown as ChartSpec)).replace(/</g, "\\u003c");
-  return `<maya-chart><template shadowrootmode="open">${shellInner(p, css, opts?.nonce)}</template><script type="application/json">${json}</script></maya-chart>`;
+  return `<maya-chart><template shadowrootmode="open">${href === undefined ? "" : `<link rel="stylesheet" href="${esc(href)}">`}${shellInner(p, href === undefined ? css : "", opts?.nonce)}</template><script type="application/json">${json}</script></maya-chart>`;
 }

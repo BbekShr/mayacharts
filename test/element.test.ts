@@ -63,6 +63,20 @@ async function mount(init: (el: MayaChart) => void, child = ""): Promise<MayaCha
 }
 
 describe("<maya-chart>", () => {
+  it("spec property accepts a JSON string like the attribute; bad JSON takes the attribute's error path", async () => {
+    const sp = spec([{ q: "J", r: "N", v: 1 }]);
+    const a = await mount((e) => (e.spec = sp));
+    const b = await mount((e) => (e.spec = JSON.stringify(sp) as never));
+    expect(b.spec).toEqual(sp);
+    expect(marks(b).map((m) => m.outerHTML)).toEqual(marks(a).map((m) => m.outerHTML));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const c = await mount((e) => e.setAttribute("spec", "{nope"));
+    const d = await mount((e) => (e.spec = "{nope" as never));
+    expect(err).toHaveBeenCalledTimes(2);
+    err.mockRestore();
+    expect(d.spec).toBeUndefined();
+    expect(d.shadowRoot!.innerHTML).toBe(c.shadowRoot!.innerHTML);
+  });
   it("spec precedence: property > JSON child > attribute", async () => {
     const mk = (n: string) => spec([{ q: n, r: "N", v: 1 }]);
     const el = await mount(
