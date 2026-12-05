@@ -4,6 +4,7 @@
   let k = $state(1);
   let spec = $derived({
     type: "bar",
+    select: true,
     x: "month",
     y: "revenue",
     data: ["Jan", "Feb", "Mar", "Apr"].map((month, i) => ({

@@ -8,7 +8,7 @@ const rows = (k) =>
 
 function App() {
   const [k, setK] = useState(1);
-  const spec = { type: "bar", x: "month", y: "revenue", data: rows(k) };
+  const spec = { type: "bar", x: "month", y: "revenue", select: true, data: rows(k) };
   return (
     <>
       <button onClick={() => setK(k + 1)}>New data</button>

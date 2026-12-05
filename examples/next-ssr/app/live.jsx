@@ -6,6 +6,7 @@ export function Live() {
   const [k, setK] = useState(1);
   const spec = {
     type: "bar",
+    select: true,
     x: "month",
     y: "revenue",
     data: ["Jan", "Feb", "Mar", "Apr"].map((month, i) => ({

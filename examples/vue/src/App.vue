@@ -5,6 +5,7 @@ import "mayacharts/element";
 const k = ref(1);
 const spec = computed(() => ({
   type: "bar",
+  select: true,
   x: "month",
   y: "revenue",
   data: ["Jan", "Feb", "Mar", "Apr"].map((month, i) => ({
