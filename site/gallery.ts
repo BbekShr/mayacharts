@@ -246,9 +246,9 @@ function specs({ FACTS, DAILY }: Dataset): Record<string, ChartSpec> {
   });
   tile("sunburst", {
     type: "sunburst",
-    title: "Sales by region, family and item",
+    title: "Sales by region and family",
     titles: { sales: "Sales ($)" },
-    path: ["region", "family", "item"],
+    path: ["region", "family"],
     y: "sales",
     drill: true,
     legend: "right",

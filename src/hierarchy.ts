@@ -301,7 +301,9 @@ const sunburst: Mark = {
     const names = spec.labels !== false; // on unless turned off: a sunburst without names is unreadable
     let marks = "";
     let labels = "";
+    const min = spec.minAngle ?? 6;
     let legend = "";
+    let run = 0; // legend shares are differences of the rounded running total, so they add up to 100%
     const walk = (
       n: Node,
       a0: number,
@@ -326,24 +328,25 @@ const sunburst: Mark = {
           (a["data-tone"] || a["data-q"] ? null : shade(n.depth + spec.drilled.length));
         marks += circle(a, rm, a0 + pad / 2, span - pad);
         // spec.legend: the innermost ring, each slice with its value and share (static: a sunburst has no series to hide).
-        if (n.depth === 1 && spec.legend)
-          legend += `<span${a["data-s"] === null ? "" : ` data-s="${a["data-s"]}"`}${a["data-lt"] == null ? "" : ` data-lt="${a["data-lt"]}"`}><i></i>${esc(n.name)} ${esc(ctx.fmt(spec.y, n.value))} · ${share}</span>`;
-        // Label along the arc (upright, cut to what fits: the whole name or 4 characters at least),
-        // else along the radius, else none. Depth 1 sits on a full-strength fill: dark ink.
+        if (n.depth === 1 && spec.legend) {
+          const t = (run += n.value) / root.value;
+          legend += `<span${a["data-s"] === null ? "" : ` data-s="${a["data-s"]}"`}${a["data-lt"] == null ? "" : ` data-lt="${a["data-lt"]}"`}><i></i>${esc(n.name)} ${esc(ctx.fmt(spec.y, n.value))} · ${Math.round(t * 100) - Math.round(((run - n.value) / root.value) * 100)}%</span>`;
+        }
+        // Label along the arc (upright, the whole name; the first ring has none when the legend names it), else along the radius, else none: a clipped name is noise, the tooltip has it. Depth 1 sits on a full-strength fill: dark ink.
         const sw = span - pad;
         const mid = a0 + span / 2;
         const [lx, ly] = at(rm, mid) as [number, number];
         const nm = n.name;
         const tw = text(nm) / 2;
-        // ponytail: a straight name must stay inside the ring (its chord sags (w - 12) / 2 at most), so long names are cut, never curved.
+        // ponytail: a straight name must stay inside the ring (its chord sags (w - 12) / 2 at most), so a long name goes radial or unnamed, never curved or cut.
         const cap = Math.floor((Math.min((sw / DEG) * rm, Math.sqrt(4 * rm * (w - 12))) - 6) / 7.2);
-        const [rot, shown] =
-          cap >= Math.min(nm.length, 4)
-            ? [mid + (mid > 90 && mid < 270 ? 180 : 0), clip(nm, cap)]
+        const rot =
+          cap >= nm.length
+            ? mid + (mid > 90 && mid < 270 ? 180 : 0)
             : tw < w / 2 - 2 && (sw / DEG) * (rm - tw) >= 14
-              ? [mid + (mid < 180 ? -90 : 90), nm]
-              : [null, nm];
-        if (names && rot !== null)
+              ? mid + (mid < 180 ? -90 : 90)
+              : null;
+        if (names && rot !== null && !(n.depth === 1 && spec.legend))
           labels += el(
             "text",
             {
@@ -355,20 +358,18 @@ const sunburst: Mark = {
               "data-in": true,
               ...inkOf(a),
             },
-            esc(shown),
+            esc(nm),
           );
       }
+      if (span < 2 * min) return; // a slice under twice the fold angle draws no children (they would be a fringe of slivers); drill shows them
       const kids = [...n.children].sort(big);
       let a = a0;
       for (const [i, c] of kids.entries()) {
         let s = (span * c.value) / n.value;
-        // Slivers under 4 px across (spec.minAngle degrees when set, 0 = never) read as hatching: the rest (all smaller) become one "Other (n)".
+        // Slivers under 6 degrees (spec.minAngle when set, 0 = never) read as hatching and cannot hold a name: the rest (all smaller) become one "Other (n)".
         // The largest child is never lumped: it keeps a 3 px tick, so a ring of slivers still names its head.
         if (!i) s = Math.max(s, (3 * DEG) / ((c.depth + 1) * w));
-        else if (
-          kids[i + 1] &&
-          (spec.minAngle === null ? (s / DEG) * (c.depth + 0.5) * w < 4 : s < spec.minAngle)
-        ) {
+        else if (kids[i + 1] && s < min) {
           const name = `${ctx.t("other")} (${kids.length - i})`;
           const value = kids.slice(i).reduce((q, k) => q + k.value, 0); // by value: the tick moved the angle
           walk(

@@ -152,7 +152,7 @@ describe("sunburst", () => {
     expect(at(d[2]!, "data-x")).toBe("C");
     expect(at(d[0]!, "data-depth")).toBe("1");
   });
-  it("slivers under 4 px lump into one Other slice that does not drill", () => {
+  it("slivers lump into one Other slice that does not drill", () => {
     const rows = [
       { g: "A", n: "big", v: 1000 },
       ...Array.from({ length: 30 }, (_, i) => ({ g: "A", n: `s${i}`, v: 3 })),
@@ -190,17 +190,57 @@ describe("sunburst", () => {
     );
     expect(d.every((c) => at(c, "data-s") === "0")).toBe(true);
   });
-  it("a name runs along the arc, upright, cut to what fits", () => {
+  it("a name runs along the arc, upright, whole or not at all", () => {
     // Twelve 30 degree slices in a 400 px box: the arc holds about 8 characters.
-    const rows = Array.from({ length: 12 }, (_, i) => ({ g: `Categories ${i}`, n: "x", v: 1 }));
+    const rows = Array.from({ length: 12 }, (_, i) => ({
+      g: i % 2 ? `Categories ${i}` : `Cat${i}`,
+      n: "x",
+      v: 1,
+    }));
     const svg = renderParts({ ...sb, data: rows, path: ["g"] }, { width: 400, height: 400 }).svg;
     const texts = [...svg.matchAll(/<text[^>]*rotate\((-?[\d.]+)[^>]*>([^<]*)</g)];
-    expect(texts).toHaveLength(12);
+    const names = rows.map((r) => r.g);
+    expect(texts).toHaveLength(11); // "Categories 11" fits neither way
     for (const [, deg, t] of texts) {
+      expect(names).toContain(t); // whole names, never an ellipsis
+      // The arc holds "Cat0", straight and never upside down; "Categories 1" only fits along the radius.
       const a = ((+deg! % 360) + 360) % 360;
-      expect(a <= 90 || a >= 270).toBe(true); // never upside down
-      expect(t!.endsWith("…")).toBe(true);
+      if (t!.startsWith("Cat") && t!.length < 6) expect(a <= 90 || a >= 270).toBe(true);
     }
+    // Narrower: the long names have no room either way and go unlabelled, never cut.
+    const small = renderParts({ ...sb, data: rows, path: ["g"] }, { width: 200, height: 200 }).svg;
+    expect([...small.matchAll(/<text[^>]*rotate[^>]*>([^<]*)</g)].map((m) => m[1])).not.toContain(
+      "Categories 1",
+    );
+    expect(small).not.toContain("…");
+  });
+  it("slices under 6 degrees fold into Other, minAngle overrides", () => {
+    // 100 vs 4 x 1: each small slice is 3.5 degrees of the ring.
+    const rows = [
+      { g: "big", v: 100 },
+      ...Array.from({ length: 4 }, (_, i) => ({ g: `s${i}`, v: 1 })),
+    ];
+    const top = (s: ChartSpec) =>
+      tags(renderParts(s).svg, "circle")
+        .filter((c) => at(c, "data-depth") === "1")
+        .map((c) => at(c, "data-x"));
+    const one = { ...sb, path: ["g"], y: "v", data: rows } as ChartSpec;
+    expect(top(one)).toEqual(["big", "Other (4)"]);
+    expect(top({ ...one, minAngle: 3 })).toEqual(["big", "s0", "s1", "s2", "s3"]);
+  });
+  it("a slice under 12 degrees draws no children", () => {
+    const rows = [
+      { g: "big", n: "a", v: 100 },
+      { g: "big", n: "b", v: 100 },
+      { g: "tiny", n: "a", v: 2 },
+      { g: "tiny", n: "b", v: 2 },
+    ];
+    const depths = (s: ChartSpec) => tags(renderParts(s).svg, "circle").map((c) => at(c, "data-x"));
+    // tiny is 7 degrees: drawn, but its two children are not.
+    const x = depths({ ...sb, path: ["g", "n"], y: "v", data: rows });
+    expect(x).toContain("tiny");
+    expect(x.some((n) => n.startsWith("tiny ›"))).toBe(false);
+    expect(x.filter((n) => n.startsWith("big ›"))).toHaveLength(2);
   });
   it("depth 1 names carry dark ink", () => {
     const svg = renderParts({ ...sb }).svg;
@@ -381,6 +421,21 @@ describe("tint and neutral", () => {
       expect(l).toContain("C 35 · 30%");
       expect(l.indexOf("B 40")).toBeGreaterThan(l.indexOf("A 40"));
       expect(l.indexOf("C 35")).toBeGreaterThan(l.indexOf("B 40"));
+    });
+    it("the legend names the first ring, so the ring drops its names", () => {
+      const two: ChartSpec = { ...sb, path: ["g", "n"], y: "v", data: tm.data };
+      const named = renderParts(two).svg;
+      const keyed = renderParts({ ...two, legend: true }, { width: 420, height: 300 });
+      expect(named).toMatch(/<text[^>]*>A</);
+      expect(keyed.svg).not.toMatch(/<text[^>]*>A</);
+      expect(keyed.legend).toContain("A ");
+    });
+    it("legend shares add up to 100", () => {
+      const thirds = ["a", "b", "c"].map((g) => ({ g, v: 1 }));
+      const l = parts({ ...donut, data: thirds, legend: true }).legend;
+      const sum = [...l.matchAll(/ · (\d+)%</g)].reduce((t, m) => t + +m[1]!, 0);
+      expect(sum).toBe(100); // 33 + 33 + 33 rounds to 99 without largest remainder
+      expect(l).toContain("b 1 · 34%");
     });
     it("legend: right sets the placement", () => {
       expect(parts({ ...donut, legend: "right" }).legendAt).toBe("right");

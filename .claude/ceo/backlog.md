@@ -24,7 +24,6 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 
 ## Open
 
-- **Sunburst legend shares round per slice** (2026-12-04): a drilled ring can list 63% and 38% (101%); largest-remainder rounding would fix it. Owner: chart designer.
 - **`id` render option and shell `stylesheet` on Firefox**: `e2e/inline-svg.spec.ts` and `e2e/shell-stylesheet.spec.ts` ran on chromium and webkit only (Firefox does not launch under Playwright on the owner's machine); confirm the `@scope` sheet in CI. Owner: release manager.
 
 - **README gauge picture**: the README gallery grid has no gauge (needs `scripts/readme-shots.mjs`). Owner: chart designer. [verified 2026-11-05 @1653abb]
