@@ -4,6 +4,12 @@ All notable changes to mayaCharts are documented here.
 
 The format is based on Keep a Changelog and adheres to semantic versioning. Breaking changes are called out explicitly pre-1.0.
 
+## Unreleased
+
+### Added
+
+- Browser floor documented (README, docs "Browser support") and tested: with CSS anchor positioning or CSS `d` interpolation hidden, the tooltip is still placed beside its mark by measurement and a changed path still crossfades (`e2e/browser-floor.spec.ts`). No runtime change: both fallbacks already existed.
+
 ## 0.19.0 - 2026-12-05
 
 ### Added
