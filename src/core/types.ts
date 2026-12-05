@@ -244,7 +244,7 @@ export interface ChartSpec<R extends object = Row> {
   /** Levels drawn at once below the current branch, each parent holding its children under a name strip; a click drills into the parent under the pointer. Default: 1 with `drill`, every level without. treemap only.
    * @example depth: 2 */
   depth?: number;
-  /** Sunburst slices narrower than this many whole degrees fold into one "Other (n)" slice per ring (the largest sibling never folds). 0 folds nothing. Default: slices under 4 px across fold. sunburst only.
+  /** Sunburst slices narrower than this many whole degrees fold into one "Other (n)" slice per ring (the largest sibling never folds). 0 folds nothing. A slice under twice this draws no children (drill shows them). Default: 6. sunburst only.
    * @example minAngle: 2 */
   minAngle?: number;
   /** Bubble area field (sqrt scale). scatter beeswarm constellation.
@@ -716,7 +716,7 @@ export interface ResolvedSpec {
   slots: ReadonlyMap<string, number>;
   /** spec.depth; null = the default (1 with drill, every level without). */
   depth: number | null;
-  /** spec.minAngle in degrees; null = the default 4 px rule. */
+  /** spec.minAngle in degrees; null = the default, 6 degrees. */
   minAngle: number | null;
   /** Scatter zoom box [x0, x1, y0, y1] from view.window; null otherwise. */
   window: readonly [number, number, number, number] | null;

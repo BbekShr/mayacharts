@@ -430,12 +430,10 @@ describe("tint and neutral", () => {
       expect(keyed.svg).not.toMatch(/<text[^>]*>A</);
       expect(keyed.legend).toContain("A ");
     });
-    it("legend shares add up to 100", () => {
-      const thirds = ["a", "b", "c"].map((g) => ({ g, v: 1 }));
-      const l = parts({ ...donut, data: thirds, legend: true }).legend;
-      const sum = [...l.matchAll(/ · (\d+)%</g)].reduce((t, m) => t + +m[1]!, 0);
-      expect(sum).toBe(100); // 33 + 33 + 33 rounds to 99 without largest remainder
-      expect(l).toContain("b 1 · 34%");
+    it("legend shares round each slice on its own (never misstated to force 100)", () => {
+      const data = [635, 600, 515, 329].map((v, i) => ({ g: "abcd"[i], v }));
+      const l = parts({ ...donut, data, legend: true }).legend;
+      expect([...l.matchAll(/ · (\d+)%</g)].map((m) => m[1])).toEqual(["31", "29", "25", "16"]);
     });
     it("legend: right sets the placement", () => {
       expect(parts({ ...donut, legend: "right" }).legendAt).toBe("right");

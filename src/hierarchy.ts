@@ -303,7 +303,6 @@ const sunburst: Mark = {
     let labels = "";
     const min = spec.minAngle ?? 6;
     let legend = "";
-    let run = 0; // legend shares are differences of the rounded running total, so they add up to 100%
     const walk = (
       n: Node,
       a0: number,
@@ -328,10 +327,9 @@ const sunburst: Mark = {
           (a["data-tone"] || a["data-q"] ? null : shade(n.depth + spec.drilled.length));
         marks += circle(a, rm, a0 + pad / 2, span - pad);
         // spec.legend: the innermost ring, each slice with its value and share (static: a sunburst has no series to hide).
-        if (n.depth === 1 && spec.legend) {
-          const t = (run += n.value) / root.value;
-          legend += `<span${a["data-s"] === null ? "" : ` data-s="${a["data-s"]}"`}${a["data-lt"] == null ? "" : ` data-lt="${a["data-lt"]}"`}><i></i>${esc(n.name)} ${esc(ctx.fmt(spec.y, n.value))} · ${Math.round(t * 100) - Math.round(((run - n.value) / root.value) * 100)}%</span>`;
-        }
+        // ponytail: each share rounds on its own, so the list can total 99% or 101%; forcing 100 would misstate a slice.
+        if (n.depth === 1 && spec.legend)
+          legend += `<span${a["data-s"] === null ? "" : ` data-s="${a["data-s"]}"`}${a["data-lt"] == null ? "" : ` data-lt="${a["data-lt"]}"`}><i></i>${esc(n.name)} ${esc(ctx.fmt(spec.y, n.value))} · ${share}</span>`;
         // Label along the arc (upright, the whole name; the first ring has none when the legend names it), else along the radius, else none: a clipped name is noise, the tooltip has it. Depth 1 sits on a full-strength fill: dark ink.
         const sw = span - pad;
         const mid = a0 + span / 2;

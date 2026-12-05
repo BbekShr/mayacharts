@@ -340,7 +340,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 360,
-      "description": "Sunburst slices narrower than this many degrees fold into one \"Other (n)\" slice per ring (the largest sibling never folds). 0 folds nothing. Default: slices under 4 px across fold. sunburst only."
+      "description": "Sunburst slices narrower than this many degrees fold into one \"Other (n)\" slice per ring (the largest sibling never folds). 0 folds nothing. A slice under twice this draws no children (drill shows them). Default: 6. sunburst only."
     },
     "size": {
       "type": "string",

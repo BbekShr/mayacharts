@@ -23,7 +23,7 @@ The format is based on Keep a Changelog and adheres to semantic versioning. Brea
 
 ### Changed
 
-- Sunburst: slices under 6 degrees fold into "Other (n)" (they folded under 4 px before, which left a fringe of unlabelled slivers), a slice under 12 degrees draws no children (a drill shows them), and an arc name is shown whole or not at all instead of cut to 4 characters or more. `minAngle` still sets the fold angle; the children cut-off is twice that. Legend shares add up to 100, and with `legend` the first ring drops its names (the legend carries them).
+- Sunburst: slices under 6 degrees fold into "Other (n)" (they folded under 4 px before, which left a fringe of unlabelled slivers), a slice under 12 degrees draws no children (a drill shows them), and an arc name is shown whole or not at all instead of cut to 4 characters or more. `minAngle` still sets the fold angle; the children cut-off is twice that. With `legend` the first ring drops its names (the legend carries them).
 - A multi-measure kpi tile under 100 px tall uses tighter padding and line steps, so four measures at 375 x 150 px keep the headline and the first change line; the sparkline drops first (#116).
 
 ### Fixed
