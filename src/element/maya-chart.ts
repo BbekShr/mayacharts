@@ -31,7 +31,18 @@ import * as zoom from "./zoom.ts";
 
 let sheet: CSSStyleSheet | undefined;
 
-export class MayaChart extends HTMLElement {
+const json = (v: string | null) => {
+  try {
+    return v ? JSON.parse(v) : undefined;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+// No DOM (SSR import): an empty base keeps the module a no-op instead of a ReferenceError.
+const Base = (typeof HTMLElement === "undefined" ? class {} : HTMLElement) as typeof HTMLElement;
+
+export class MayaChart extends Base {
   static observedAttributes = ["spec"];
   static version = VERSION;
   #prop: ChartSpec | undefined;
@@ -112,8 +123,8 @@ export class MayaChart extends HTMLElement {
     return this.#prop ?? this.#json ?? this.#attr;
   }
   // Accepts typed rows (ChartSpec<MyRow>); reads back as the Row-typed spec.
-  set spec(v: ChartSpec<any> | undefined) {
-    this.#prop = v;
+  set spec(v: ChartSpec<any> | string | undefined) {
+    this.#prop = typeof v === "string" ? json(v) : v; // a JSON string parses like the attribute
     this.#schedule();
   }
   get data(): ChartSpec["data"] | undefined {
@@ -142,12 +153,7 @@ export class MayaChart extends HTMLElement {
   }
 
   attributeChangedCallback(_: string, __: string | null, v: string | null): void {
-    try {
-      this.#attr = v ? JSON.parse(v) : undefined;
-    } catch (e) {
-      this.#attr = undefined;
-      console.error(e);
-    }
+    this.#attr = json(v);
     this.#schedule();
   }
 

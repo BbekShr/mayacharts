@@ -12,8 +12,6 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 - **New types in an opt-in `mayacharts/stat` module**: donut, funnel, then box plot and histogram (about 400 to 600 B each, own budget). 100% stack (`stack: "percent"`, about 100 B core) and per-field `aggregate` / `cumulative: true` (50 to 70 B) also wait on budget. Owner: human.
 - **Bar race label placement**: values centred in one-colour bars read as a default; a Flourish-style race needs value-at-tip labels. Owner: human, then chart designer.
 
-- **Unnamed scatter keys are row indexes**, so prepending data moves a selection to another dot. Changing it is a key contract change. Owner: human, then core engineer.
-- **Named and unnamed rows share keys** (2026-10-27 deep, CONFIRMED): `nameId` (`src/core/svg.ts:52-60`) returns the row index for an unnamed row and the name otherwise, so a row named "2" and the unnamed row at index 2 both key as `~2` (units, scatter, beeswarm, boxplot dots). On an update one dot flies from the other's place. Fix: `"#" + i` for unnamed rows (a key grammar change that moves every unnamed key, so `selected` set by a host on an unnamed chart changes too) or skip ids already in `seen`. Decide with the item above. Owner: human, then core engineer.
 - **A negative Other bucket draws nothing** (2026-10-27 deep, CONFIRMED): `{type:"bar", limit:2, sort:"desc"}` over [-50, 1, 2, 3] gives an Other rect `data-f="-49" height="0"` on a 0..3 axis, because the roll-up never sets the domain (DESIGN NOTE, `bar.ts:142-147`). Options: let an opposite-sign Other widen the domain, or draw an edge marker. Contract change. Owner: human, then chart designer.
 
 - **Zero rows reject treemap, sunburst, sankey and chord** (`non-positive-value`). One 0 in a BI extract fails the whole chart; skipping zeros like nulls changes the error contract. Owner: human, then core engineer.
@@ -25,6 +23,8 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 - **Lazy validate error path** (2026-10-12, BibekTS #78-#93): `validate.ts` is about 18 KB gzip of index.js, mostly error and hint code that only runs on a bad spec. A lazily loaded chunk could save 8 to 12 KB on index and element; it changes the bundle layout. Owner: human, then core engineer.
 
 ## Open
+
+- **`id` render option and shell `stylesheet` on Firefox**: `e2e/inline-svg.spec.ts` and `e2e/shell-stylesheet.spec.ts` ran on chromium and webkit only (Firefox does not launch under Playwright on the owner's machine); confirm the `@scope` sheet in CI. Owner: release manager.
 
 - **README gauge picture**: the README gallery grid has no gauge (needs `scripts/readme-shots.mjs`). Owner: chart designer. [verified 2026-11-05 @1653abb]
 - **README size figures are not checked**: `test/docs-facts.test.ts` (2026-10-10) checks counts, the module table, option type lists, tokens and error ids, but the KB figures need a build; a check in `scripts/size.mjs` against `dist/` (within 0.2 KB) would close it. That file is a guarded quality gate. Owner: human, then core engineer.
@@ -74,6 +74,12 @@ Single tracker for open work the CEO can pick up. One bullet per item: what, whe
 - **Stale worktrees** under `.claude/worktrees/` (maya-signature-plan, agent-ae47df, and the 2026-10-27 run's agent-a0f0ecf7, agent-ae69494a, agent-a42d5d8a trees, plus the size worktree in that session's scratchpad) hold old copies of src. Remove them with `git worktree remove` when the owner is done with them. Owner: human.
 - **Firefox cannot launch on the owner's machine** (2026-10-27): every firefox test fails at `browserType.launch` with "Could not find profile folder", also for one test alone and with TMPDIR set. CI firefox is green. 2026-11-06: `npx playwright install firefox` did not fix it. The bare binary (`firefox -no-remote -headless -profile <fresh dir>`) prints the same error for builds 1543 and 1549, from /var/folders, /tmp and /private/tmp, inside and outside the command sandbox, with no MOZ_ variables set. So it is Firefox on this macOS (Darwin 27.2), not Playwright or the repo. Next: try a release Firefox, or wait for a Playwright Firefox build that runs on Darwin 27. Owner: human.
 - **Release notes need a dated CHANGELOG heading** (security LOW, 2026-10-27): the `github-release` job's awk matches `"## <ver> "` with a trailing space, so a heading without a date gives empty notes and the job fails after `npm publish` succeeded. Match end of line too, or check the heading in `gate`. Workflow file is protected. Owner: human.
+
+### Found in the 2026-12-05 sunburst critique (PR 117)
+
+- **Legend wraps mid-entry at 375 px**: a right legend breaks at the "·", so lines start with "· 31%", and it squeezes the ring while space below sits empty. Try `white-space: nowrap` per entry and a legend below the chart on narrow tiles. Owner: chart designer.
+- **Most of the sunburst's outer ring has no names**: about 14 of 20 family slices are bare at 1280 px, 3 named at 375 px. Check whether the radial fallback in `src/hierarchy.ts` rejects short names too strictly. Owner: chart designer.
+- **Compact values mix decimals**: "60M" beside "63.5M" in one legend. Consider one precision per list. Owner: core engineer.
 
 ### Found in the 2026-10-27 deep run (verified at ceo/auto-2026-10-27)
 

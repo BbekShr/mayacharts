@@ -184,9 +184,9 @@
       "type": "array",
       "uniqueItems": true,
       "items": {
-        "enum": ["previous", "was", "target"]
+        "enum": ["previous", "was", "target", "first"]
       },
-      "description": "Which change lines a kpi prints under the headline, in this order: previous (the previous category), was (spec.was), target (colorBy target; the bullet and status stay). [] prints none. Default all three. kpi only."
+      "description": "Which change lines a kpi prints under the headline, in this order: previous (the previous category), was (spec.was), target (colorBy target; the bullet and status stay), first (the first point of the series to the last). [] prints none. Default previous, was and target. kpi only."
     },
     "numberMotion": {
       "type": "string",
@@ -340,7 +340,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 360,
-      "description": "Sunburst slices narrower than this many degrees fold into one \"Other (n)\" slice per ring (the largest sibling never folds). 0 folds nothing. Default: slices under 4 px across fold. sunburst only."
+      "description": "Sunburst slices narrower than this many degrees fold into one \"Other (n)\" slice per ring (the largest sibling never folds). 0 folds nothing. A slice under twice this draws no children (drill shows them). Default: 6. sunburst only."
     },
     "size": {
       "type": "string",
@@ -480,7 +480,7 @@
     },
     "labels": {
       "type": "boolean",
-      "description": "Formatted values on marks. Default false (heatmap: true when cells are ≥ 24 px)."
+      "description": "Formatted values on marks. Default false (heatmap: true when cells are ≥ 24 px). Sunburst: false hides the arc names and keeps the centre total."
     },
     "text": {
       "type": "object",

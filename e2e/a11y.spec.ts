@@ -48,7 +48,8 @@ async function open(page: Page, path: string): Promise<number> {
 for (const path of PAGES) {
   for (const scheme of ["light", "dark"] as const) {
     test(`axe WCAG 2.x AA: ${path} ${scheme}`, async ({ page }) => {
-      test.setTimeout(180_000); // one axe run per chart; the gallery has 31 (about 60 s in Firefox)
+      // One axe run per chart; the gallery has 31 (about 60 s in Firefox, 2.9 min in WebKit on CI).
+      test.setTimeout(300_000);
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       const n = await open(page, path);
       expect(n).toBeGreaterThan(0);

@@ -1,5 +1,6 @@
 export { render, renderShell, renderParts } from "./core/render.ts";
 export { validateSpec, MayaSpecError, registerTheme } from "./core/validate.ts";
+export { css } from "./styles/theme.ts";
 export { VERSION as version } from "./core/registry.ts";
 export type { ErrorCode } from "./core/validate.ts";
 export type {

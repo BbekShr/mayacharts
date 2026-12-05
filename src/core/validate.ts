@@ -201,7 +201,7 @@ const HINTS: Record<string, string> = {
   stackToggle: 'Use stack: [true, "percent"] (the viewer switches between the modes).',
   scopes: 'Use frame: "<field>" (kpi: one scope at a time).',
   flip: "Use back: { <chart spec without data> } (kpi).",
-  comparisons: 'Use compare: ["previous", "was", "target"] (kpi).',
+  comparisons: 'Use compare: ["previous", "was", "target", "first"] (kpi).',
   odometer: 'Use numberMotion: "roll" (kpi).',
   sweep: "Use arc: 180, 270 or 360 (gauge).",
   pageSize: "Use page: <rows> (table), or scroll: true.",
@@ -249,7 +249,7 @@ const oneAgg = (v: any) =>
     v.ratio.length === 2 &&
     v.ratio[0] !== v.ratio[1]);
 const oneStack = (v: unknown) => v === !!v || v === "percent" || v === "stream";
-const CMP = w("previous was target");
+const CMP = w("previous was target first");
 /** spec.was in the long form ({ by: field }); any other object is keyed by y field. */
 const isLong = (v: unknown): v is Record<string, unknown> => isObj(v) && typeof v.by === "string";
 type Agg1 = Aggregate | Ratio;
@@ -534,7 +534,7 @@ const CHECKS: CHK[] = [
   ],
   [
     "compare",
-    "an array of distinct previous, was, target",
+    "an array of distinct previous, was, target, first",
     (v) => Array.isArray(v) && new Set(v).size === v.length && v.every((c) => CMP.includes(c)),
   ],
   ["numberMotion", '"count" or "roll"', (v) => v === "count" || v === "roll"],
@@ -1581,7 +1581,7 @@ export function validateOptions(opts: unknown): asserts opts is RenderOptions {
       dym(k, keys),
       `Known options: ${keys.join(", ")}.`,
     );
-  const keys = w("width height view selected nonce");
+  const keys = w("width height view selected nonce id stylesheet static");
   for (const k of Object.keys(o)) if (!keys.includes(k)) unknown("options", k, keys);
   const inv = (p: string, v: unknown, want: string) =>
     fail("invalid-option", `options.${p}`, `options.${p} must be ${want}, received ${show(v)}.`);
@@ -1595,7 +1595,7 @@ export function validateOptions(opts: unknown): asserts opts is RenderOptions {
         "Size must be a finite number greater than 0.",
       );
   }
-  const { view: v, selected: sel, nonce } = o;
+  const { view: v, selected: sel, nonce, id, stylesheet: href, static: st } = o;
   if (v !== undefined) {
     if (!isObj(v)) inv("view", v, "an object");
     const vk = w(
@@ -1616,6 +1616,18 @@ export function validateOptions(opts: unknown): asserts opts is RenderOptions {
     inv("selected", sel, "an array of { x?, series?, name? }");
   if (nonce !== undefined && !(typeof nonce === "string" && /^[\w+/=-]+$/.test(nonce)))
     inv("nonce", nonce, "a base64 nonce string");
+  if (id !== undefined && !(typeof id === "string" && /^[A-Za-z][\w-]*$/.test(id)))
+    inv("id", id, "a letter, then letters, digits, - or _");
+  // Browsers drop spaces and control characters inside a scheme, so test the stripped text.
+  if (
+    href !== undefined &&
+    !(
+      typeof href === "string" &&
+      !/^(?!https?:)[a-z][a-z\d+.-]*:/i.test(href.replace(/[\s\0-\x1f]/g, ""))
+    )
+  )
+    inv("stylesheet", href, "a path or an http(s) URL");
+  if (st !== undefined && typeof st !== "boolean") inv("static", st, "true or false");
 }
 
 /** scatter trail: each name's [x, y] per frame index (its first row in that frame), null where absent. */
