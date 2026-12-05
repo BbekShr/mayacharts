@@ -28,6 +28,9 @@
  *   too-few-measures    constellation with a y that is not an array of 2 or more measures
  * "Did you mean": smallest score (|len diff| + chars not shared; ties to longest prefix), only if <= 3.
  * Lookups keyed by user input go through Object.hasOwn or Array#includes.
+ * Message text is build-time optional: the index and element builds cut it (scripts/short-errors.ts:
+ * the text arguments of F, fail, no, bFmt and bad, and the message columns of CHECKS and pairs), so a
+ * new error helper that takes text must be added there. dist/errors.js (explain.ts) keeps it.
  */
 import { addThemes, CORE_TYPES, MODULE_OF, MODULES, THEMES, types } from "./registry.ts";
 import { t as txt, TEXT } from "./strings.ts";
@@ -291,10 +294,15 @@ const dym = (s: string, c: readonly string[]): string => {
   return best && `Did you mean "${best}"?`;
 };
 
-export const fail = (code: ErrorCode, path: string, headline: string, ...d: string[]): never => {
+export const fail = (code: ErrorCode, path: string, headline?: string, ...d: string[]): never => {
   const lines = [...d, `-> https://bbekshr.github.io/mayacharts/errors.html#${code}`];
   const body = lines.filter(Boolean).map((l) => "  " + l);
-  throw new MayaSpecError(code, path, `mayacharts: ${headline}\n${body.join("\n")}`);
+  // The dist build strips the text of every call in this file (vite.config.ts); explain.ts has it.
+  throw new MayaSpecError(
+    code,
+    path,
+    `mayacharts: ${headline ?? `spec.${path} (${code})`}\n${body.join("\n")}`,
+  );
 };
 
 /** fail() with the headline "spec.<path> <rest>". */

@@ -29,6 +29,9 @@ import * as sort from "./sort.ts";
 import { still as reduced, type Tooltip, tooltip } from "./tooltip.ts";
 import * as zoom from "./zoom.ts";
 
+/** Set to true by the global builds (vite.config.ts); undefined elsewhere. */
+declare const __MAYA_FULL_TEXT__: boolean | undefined;
+
 let sheet: CSSStyleSheet | undefined;
 
 const json = (v: string | null) => {
@@ -501,6 +504,18 @@ export class MayaChart extends Base {
       this.#drawn = false;
       if (pre.textContent !== this.#err) console.error(e);
       this.#err = pre.textContent;
+      // The index and element builds throw the short message; the full text loads from errors.js now.
+      // The global builds (__MAYA_FULL_TEXT__) already hold it.
+      if (d && typeof __MAYA_FULL_TEXT__ === "undefined")
+        import("../core/explain.ts").then(
+          ({ explain }) => {
+            const full = explain(spec);
+            if (!full || full === pre.textContent || !pre.isConnected) return;
+            pre.textContent = this.#err = full;
+            console.error(full);
+          },
+          () => {}, // offline or blocked: the short message and its errors.html link stand
+        );
       return this.#settle(e as Error);
     }
     this.#err = "";
