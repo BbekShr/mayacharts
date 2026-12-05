@@ -251,6 +251,7 @@ function specs({ FACTS, DAILY }: Dataset): Record<string, ChartSpec> {
     path: ["region", "family", "item"],
     y: "sales",
     drill: true,
+    legend: "right",
     format: "compact",
     data: tree,
   });
