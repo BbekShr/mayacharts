@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The policy this page runs under. why.spec.ts checks the copy in #csp-policy against it. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types mayacharts"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Check it yourself: mayaCharts</title>
+    <meta
+      name="description"
+      content="Every mayaCharts claim with a live demo and a step you can run in a minute: strict CSP, server rendering, accessibility, a million rows, size, and the limits."
+    />
+    <link rel="stylesheet" href="./site.css" />
+    <!-- Apply the saved theme before first paint; theme.ts keeps the button in step. -->
+    <script src="./theme-init.js"></script>
+  </head>
+  <body class="proofs">
+    <header class="bar">
+      <a class="brand" href="./index.html">mayaCharts</a>
+      <nav aria-label="Site">
+        <a href="./builder.html">Builder</a>
+        <a href="./gallery.html">Gallery</a>
+        <a href="./scale.html">Scale</a>
+        <a href="./why.html" aria-current="page">Why</a>
+        <a href="./docs.html">Docs</a>
+        <a href="https://github.com/BbekShr/mayacharts">GitHub</a>
+        <a class="support" href="https://bbekshr.github.io/mayacharts/support/"
+          ><span aria-hidden="true">♥</span> Support</a
+        >
+        <button id="theme" type="button">Light/dark: auto</button>
+      </nav>
+    </header>
+    <header class="site">
+      <h1>Check it yourself.</h1>
+      <p class="tagline">
+        Six claims, each with a demo on this page and a step that takes a minute. The page carries
+        no inline script and no inline style, so the demos run under the same policy a strict
+        enterprise host would set. The last claim is the limits.
+      </p>
+    </header>
+    <main>
+      <section class="proof" id="csp" aria-labelledby="csp-h">
+        <div class="say">
+          <h2 id="csp-h">It runs under a strict policy with Trusted Types.</h2>
+          <p>
+            This page's first meta tag is the policy below. Scripts and styles load only from this
+            origin, nothing is inline, and the one Trusted Types policy allowed is
+            <code>mayacharts</code>. The chart was drawn under it.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>Open the console. It holds no policy violations and no errors.</li>
+            <li>
+              Press both buttons. The browser refuses each one, and the count of reports below the
+              chart goes up.
+            </li>
+            <li>
+              View source. The policy is the first tag in the head, and the body has no
+              <code>style=</code> attribute and no inline script.
+            </li>
+          </ol>
+          <p class="note">
+            A meta tag cannot carry <code>frame-ancestors</code>. Send the same policy as an HTTP
+            header on your own pages.
+          </p>
+        </div>
+        <div class="show">
+          <pre><code id="csp-policy">default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types mayacharts</code></pre>
+          <maya-chart id="csp-chart" class="tile"></maya-chart>
+          <div class="controls">
+            <button type="button" id="try-style">Inject an inline style</button>
+            <button type="button" id="try-html">Write a plain string to innerHTML</button>
+          </div>
+          <p id="csp-out" class="out" role="status">Nothing tried yet.</p>
+        </div>
+      </section>
+
+      <section class="proof" id="ssr" aria-labelledby="ssr-h">
+        <div class="say">
+          <h2 id="ssr-h">The chart is in the HTML before any script runs.</h2>
+          <p>
+            <code>renderShell(spec)</code> returns plain HTML with the chart as inline SVG, so the
+            first paint, a crawler and a page with scripts blocked all see it. The element then
+            takes over the same markup and makes it interactive.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>Open the <a href="./ssr.html">server-rendered example</a>.</li>
+            <li>
+              In DevTools, run "Disable JavaScript" from the command menu, then reload. The chart
+              stays.
+            </li>
+            <li>
+              Or fetch the page without a browser and count the SVGs in the response:
+              <code
+                >curl -s https://bbekshr.github.io/mayacharts/ssr.html | grep -o '&lt;svg' | wc
+                -l</code
+              >
+            </li>
+          </ol>
+        </div>
+        <div class="show">
+          <p class="plain">
+            That page is the demo. It is a separate file so that nothing here can hide a script.
+          </p>
+          <a class="btn primary" href="./ssr.html">Open the example</a>
+        </div>
+      </section>
+
+      <section class="proof" id="a11y" aria-labelledby="a11y-h">
+        <div class="say">
+          <h2 id="a11y-h">Every chart works from the keyboard and has a data table.</h2>
+          <p>
+            The chart is one focus stop. Arrow keys walk the marks, a live region announces each
+            one, and the same rows sit in a real table that a screen reader can read.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>
+              Press Tab until the chart is focused, then use the left and right arrows. The bar
+              moves and its reading appears under the chart as the live region speaks it. Escape
+              clears it.
+            </li>
+            <li>Press "Show the data table". It lists the table that lives inside the chart.</li>
+            <li>
+              The test behind this is <code>e2e/a11y.spec.ts</code>. It runs axe against WCAG 2.2 AA
+              on every chart of every demo page in light and dark, checks that marks keep a stroke
+              in forced colours, that axis labels still sit beside the plot on a right to left page,
+              and that reduced motion plays no animation. Run it with
+              <code>npx playwright test e2e/a11y.spec.ts</code>.
+            </li>
+          </ol>
+        </div>
+        <div class="show">
+          <maya-chart id="a11y-chart" class="tile"></maya-chart>
+          <p id="announce" class="out" aria-hidden="true">Announced: nothing yet.</p>
+          <div class="controls">
+            <button type="button" id="show-table" aria-expanded="false" aria-controls="table-out">
+              Show the data table
+            </button>
+          </div>
+          <div
+            id="table-out"
+            class="table-out"
+            role="region"
+            aria-label="Data table"
+            tabindex="0"
+            hidden
+          ></div>
+        </div>
+      </section>
+
+      <section class="proof" id="scale" aria-labelledby="scale-h">
+        <div class="say">
+          <h2 id="scale-h">A million rows draw by drawing less.</h2>
+          <p>
+            A chart never draws more than 10,000 marks. A line keeps about one point per 2 px,
+            scatter switches to density cells, and a bar over many categories keeps the largest and
+            folds the rest into Other. The data table and the description say how much was reduced.
+          </p>
+          <p>
+            <code>test/perf.test.ts</code> holds a million-row bar, line, table and kpi to under 10
+            seconds on CI hardware and under 2 seconds when the same array is drawn again. Those are
+            ceilings the test enforces, not typical times. Your machine decides the real one.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>
+              Press "Draw 1,000,000 rows". The rows are built in this tab from a fixed seed, and the
+              time covers handing them to the chart and painting it.
+            </li>
+            <li>
+              Open the <a href="./scale.html">Scale page</a>. Eleven charts, 10 thousand to 1
+              million rows, with the rows in, the marks drawn and the draw time under each.
+            </li>
+          </ol>
+        </div>
+        <div class="show">
+          <maya-chart id="scale-chart" class="tile"></maya-chart>
+          <div class="controls">
+            <button type="button" id="draw-1m">Draw 1,000,000 rows</button>
+          </div>
+          <p id="scale-out" class="out" role="status">Showing 2,000 rows.</p>
+        </div>
+      </section>
+
+      <section class="proof" id="size" aria-labelledby="size-h">
+        <div class="say">
+          <h2 id="size-h">The sizes come from the build, not from a person.</h2>
+          <p>
+            Every figure in the table was read from <code>dist/</code> when this page was built, for
+            mayacharts v%version%, and compressed the way <code>npm run size</code> does it (gzip
+            level 9). If the library grows, the page changes with it.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>
+              Install it and measure the file you would ship:
+              <code
+                >npm i mayacharts &amp;&amp; gzip -9 -c node_modules/mayacharts/dist/element.js | wc
+                -c</code
+              >
+            </li>
+            <li>
+              Or clone the repository and run <code>npm run build &amp;&amp; npm run size</code>.
+              The budgets it enforces are in <code>package.json</code>.
+            </li>
+          </ol>
+        </div>
+        <div class="show">
+          <table class="sizes">
+            <caption>
+              Size of each build in v%version%
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">What it is</th>
+                <th scope="col" class="num">Raw</th>
+                <th scope="col" class="num">Gzip</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>element.js</code></th>
+                <td>The custom element with core and every interaction</td>
+                <td class="num">%raw:element.js%</td>
+                <td class="num">%gzip:element.js%</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>index.js</code></th>
+                <td>Core only: <code>render(spec)</code> to a string, no DOM</td>
+                <td class="num">%raw:index.js%</td>
+                <td class="num">%gzip:index.js%</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>maya.global.js</code></th>
+                <td>One script tag: the element and every optional module</td>
+                <td class="num">%raw:maya.global.js%</td>
+                <td class="num">%gzip:maya.global.js%</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>theme.css</code></th>
+                <td>The stylesheet on its own</td>
+                <td class="num">%raw:theme.css%</td>
+                <td class="num">%gzip:theme.css%</td>
+              </tr>
+            </tbody>
+          </table>
+          <details>
+            <summary>The nine optional modules</summary>
+            <table class="sizes">
+              <caption>
+                Size of each optional module in v%version%
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Module</th>
+                  <th scope="col">Adds</th>
+                  <th scope="col" class="num">Raw</th>
+                  <th scope="col" class="num">Gzip</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>hierarchy.js</code></th>
+                  <td>Treemap, sunburst, marimekko, waffle</td>
+                  <td class="num">%raw:hierarchy.js%</td>
+                  <td class="num">%gzip:hierarchy.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>flow.js</code></th>
+                  <td>Sankey, chord</td>
+                  <td class="num">%raw:flow.js%</td>
+                  <td class="num">%gzip:flow.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>geo.js</code></th>
+                  <td>US hexmap</td>
+                  <td class="num">%raw:geo.js%</td>
+                  <td class="num">%gzip:geo.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>radial.js</code></th>
+                  <td>Radial bars, gauge</td>
+                  <td class="num">%raw:radial.js%</td>
+                  <td class="num">%gzip:radial.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>stats.js</code></th>
+                  <td>Boxplot, funnel</td>
+                  <td class="num">%raw:stats.js%</td>
+                  <td class="num">%gzip:stats.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>weave.js</code></th>
+                  <td>Weave</td>
+                  <td class="num">%raw:weave.js%</td>
+                  <td class="num">%gzip:weave.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>units.js</code></th>
+                  <td>Units</td>
+                  <td class="num">%raw:units.js%</td>
+                  <td class="num">%gzip:units.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>orbit.js</code></th>
+                  <td>Orbit</td>
+                  <td class="num">%raw:orbit.js%</td>
+                  <td class="num">%gzip:orbit.js%</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>constellation.js</code></th>
+                  <td>Constellation</td>
+                  <td class="num">%raw:constellation.js%</td>
+                  <td class="num">%gzip:constellation.js%</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+      </section>
+
+      <section class="proof" id="limits" aria-labelledby="limits-h">
+        <div class="say">
+          <h2 id="limits-h">The limits are written down.</h2>
+          <p>
+            A library that lists only strengths has not told you what it costs. The file below holds
+            what mayaCharts will not do and every known ceiling, each in a sentence. A request for
+            something on the first list is closed with a link to it.
+          </p>
+          <h3>Check it yourself</h3>
+          <ol>
+            <li>Read the file, then test the ceilings that matter to you in the builder.</li>
+            <li>
+              <a href="https://github.com/BbekShr/mayacharts/blob/main/STABILITY.md"
+                >STABILITY.md</a
+              >
+              says which parts are public API and will not change without a major version.
+            </li>
+          </ol>
+        </div>
+        <div class="show">
+          <ul class="limits">
+            <li>
+              No Canvas or WebGL renderer. SVG keeps charts accessible and renderable on a server.
+            </li>
+            <li>No plugin system and no function-valued options. A spec is plain JSON.</li>
+            <li>
+              Past 10,000 marks a chart reduces what it draws, or fails with an error that names the
+              count.
+            </li>
+            <li>
+              Unnamed rows are keyed by row index, so inserting rows moves a selection. Name the
+              rows.
+            </li>
+            <li>
+              Static charts placed in a page's own DOM need <code>@scope</code> and
+              <code>:has()</code>.
+            </li>
+          </ul>
+          <a
+            class="btn primary"
+            href="https://github.com/BbekShr/mayacharts/blob/main/NON-FEATURES.md"
+            >Read NON-FEATURES.md</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="site">
+      MIT licensed, and the core stays MIT.
+      <a href="./index.html">Home</a>
+      <a href="./errors.html">Errors</a>
+      <a href="https://github.com/BbekShr/mayacharts">GitHub</a>
+    </footer>
+    <script type="module" src="./why.ts"></script>
+  </body>
+</html>
