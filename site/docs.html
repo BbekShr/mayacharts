@@ -2958,14 +2958,14 @@ await chart.settled; // drawn and still</code></pre>
           <thead>
             <tr>
               <th>Feature</th>
-              <th>Missing in</th>
+              <th>When it is missing</th>
               <th>What happens</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>CSS anchor positioning</td>
-              <td>Safari and iOS before 26, Firefox ESR before 147</td>
+              <td>Detected with <code>CSS.supports</code></td>
               <td>
                 The tooltip is placed by measuring the mark and the tooltip, then clamped to its
                 chart and the viewport. Same placement rules, no CSS fallback list.
@@ -2973,7 +2973,7 @@ await chart.settled; // drawn and still</code></pre>
             </tr>
             <tr>
               <td>CSS <code>d</code> interpolation</td>
-              <td>Safari and iOS</td>
+              <td>Detected with <code>CSS.supports</code></td>
               <td>
                 A line, area or ribbon whose shape changes crossfades from the old outline to the
                 new one instead of morphing. Bars, points and everything else animate the same.
@@ -2981,7 +2981,7 @@ await chart.settled; // drawn and still</code></pre>
             </tr>
             <tr>
               <td>Popover API, <code>:has()</code>, Web Animations</td>
-              <td>nothing inside the floor (Chrome 114, Safari 17, Firefox 125 and 121)</td>
+              <td>Not detected</td>
               <td>Required. An older browser is outside the floor.</td>
             </tr>
             <tr>

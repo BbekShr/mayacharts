@@ -194,7 +194,7 @@ mayaCharts stays small so it stays maintained. These are deliberate, permanent (
 - **Drill leaf on flows**: sankey and chord fire `maya-drill-leaf` only once drilled to their last branch, where a node has a single path.
 - **Title tokens**: `{max.x}` and the rest read the active measure per category of the drawn level (series combined), ignore hidden series and the zoom window, take no inline preset (`format` of the field applies) and read empty when there is no data.
 - **Nested treemap depth**: `depth` draws that many levels below the current branch; the name strip of a parent costs 16 px of its height and is dropped when the parent is too small.
-- **Browser floor fallbacks**: without CSS anchor positioning (Safari and iOS before 26, Firefox ESR before 147) the tooltip is placed by measurement in JS, with no `position-try` fallback list; without CSS `d` interpolation (Safari and iOS) a changed path crossfades rather than morphs. The Popover API is required: a browser without it (outside the floor) throws on the first tooltip.
+- **Browser floor fallbacks**: without CSS anchor positioning the tooltip is placed by measurement in JS, with no `position-try` fallback list; without CSS `d` interpolation a changed path crossfades rather than morphs. The Popover API is required: a browser without it throws on the first tooltip.
 
 ## What you can do instead
 
