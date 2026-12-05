@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { defineConfig } from "vite";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -24,6 +26,21 @@ export default defineConfig({
     ],
   },
   plugins: [
+    {
+      // why.html quotes sizes as %gzip:element.js%, %raw:element.js% and %version%. They are read
+      // from dist/ here, gzip level 9 like scripts/size.mjs, so the page cannot drift from
+      // `npm run size`. A missing file fails the build: run `npm run build` first.
+      name: "dist-sizes",
+      transformIndexHtml: (html) =>
+        html.replace(/%(gzip|raw):([\w.-]+)%|%version%/g, (m, kind?: string, file?: string) => {
+          if (!kind)
+            return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
+              .version;
+          const buf = readFileSync(new URL(`../dist/${file}`, import.meta.url));
+          const n = kind === "gzip" ? gzipSync(buf, { level: 9 }).length : buf.length;
+          return `<data value="${n}">${(n / 1024).toFixed(2)} KB</data>`;
+        }),
+    },
     {
       // package.json "sideEffects" lists dist side-effect files, so bare imports were tree-shaken
       // and the modules never registered.
@@ -66,6 +83,7 @@ export default defineConfig({
         scale: `${here}scale.html`,
         builder: `${here}builder.html`,
         docs: `${here}docs.html`,
+        why: `${here}why.html`,
       },
     },
   },

@@ -1321,3 +1321,156 @@ header.site .tagline {
     font-size: 1.6rem;
   }
 }
+
+/* Why: one claim per row. The claim and its check sit beside the demo that proves it. */
+.proofs {
+  --wide: 1120px;
+}
+.proofs .bar,
+.proofs header.site,
+.proofs main,
+.proofs footer.site {
+  max-width: var(--wide);
+}
+.proofs footer.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.proofs footer.site a {
+  color: var(--muted);
+}
+.proofs header.site {
+  padding-bottom: 32px;
+}
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px 56px;
+  padding: 56px 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.proof h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0 0 12px;
+}
+.proof .say > p {
+  max-width: 60ch;
+}
+.proof h3 {
+  margin: 24px 0 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--accent);
+}
+.proof ol {
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--muted);
+}
+.proof li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.proof li::marker {
+  color: var(--fg);
+  font-weight: 600;
+}
+.proof .note {
+  font-size: 0.9rem;
+  margin-top: 16px;
+}
+.proof .show {
+  min-width: 0;
+}
+.proof .show > :first-child {
+  margin-top: 0;
+}
+.proof .tile {
+  height: 300px;
+  margin-top: 16px;
+}
+.proof pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.proof .controls {
+  flex-wrap: wrap;
+}
+.proof .out {
+  min-height: 3em;
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.table-out {
+  max-height: 260px;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.table-out:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.proof .plain {
+  max-width: 44ch;
+}
+.sizes caption {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: left;
+}
+.sizes th[scope="row"] {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sizes td:nth-child(2) {
+  color: var(--muted);
+}
+.sizes .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sizes td.num:last-child {
+  font-weight: 600;
+}
+.sizes data {
+  font-variant-numeric: tabular-nums;
+}
+.limits {
+  margin: 0 0 24px;
+  padding-left: 1.2em;
+}
+.limits li {
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) {
+  .proof {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 40px 0;
+  }
+}
+.proof li code,
+.sizes code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .sizes th[scope="row"] {
+    white-space: normal;
+  }
+  .sizes td:nth-child(2) {
+    display: none;
+  }
+  .sizes th[scope="col"]:nth-child(2) {
+    display: none;
+  }
+}

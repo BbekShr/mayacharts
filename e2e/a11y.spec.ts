@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 const PAGES = [
   "index.html",
   "builder.html",
+  "why.html",
   ...(existsSync("site/gallery.html") ? ["gallery.html"] : []),
   "scale.html?rows=10000",
 ];
