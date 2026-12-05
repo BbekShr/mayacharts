@@ -1,5 +1,5 @@
 import "mayacharts/element";
-import { makeFunnel, makeMonths, mulberry32 } from "./data.ts";
+import { makeFunnel, mulberry32 } from "./data.ts";
 import { theme } from "./theme.ts";
 import type { ChartSpec } from "../src/index.ts";
 
@@ -49,7 +49,12 @@ a11y.spec = {
   title: "Orders per month",
   x: "month",
   y: "orders",
-  data: makeMonths(5),
+  // Every month present: a gap on a page about proof reads as a bug.
+  data: ((rnd) =>
+    Array.from({ length: 12 }, (_, m) => ({
+      month: `2025-${String(m + 1).padStart(2, "0")}`,
+      orders: Math.round(900 + rnd() * 700 + m * 40),
+    })))(mulberry32(5)),
 };
 // The live region is static but the shell may not exist yet, so watch the whole shadow root.
 if (a11y.shadowRoot)
