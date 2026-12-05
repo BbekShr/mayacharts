@@ -1329,6 +1329,10 @@ mayaCharts is free and MIT, built by one person with the Claude tokens counted a
 
 You pick the amount. Tips buy no features or priority, and nothing in the library will ever sit behind a paywall.
 
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; every pull request needs a signed [contributor agreement](CLA.md).
+
 ## Versioning
 
 mayaCharts follows semantic versioning. Public API: spec keys and semantics, schema.json, error code/path, element properties/methods, event detail shapes, CSS custom property tokens, data-_ attribute roles and values, .maya-_ class names. See [STABILITY.md](STABILITY.md) for the full stability policy and pre-1.0 deprecation path via HINTS.
