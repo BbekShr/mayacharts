@@ -4,6 +4,12 @@ All notable changes to mayaCharts are documented here.
 
 The format is based on Keep a Changelog and adheres to semantic versioning. Breaking changes are called out explicitly pre-1.0.
 
+## Unreleased
+
+### Changed
+
+- A bar with one series, no `y2` and no `ratio` (aggregate sum, count, min or max) totals its categories in typed arrays instead of a reducer, accumulator and values array per category. First draw of a 1M-category bar is about 2.5 times faster (median 2.6 s to 0.9 s on a loaded machine). Output is byte-identical (`test/bar-rows.test.ts`). Mean, series, `y2` and `ratio` take the general pass.
+
 ## 0.19.0 - 2026-12-05
 
 ### Added
