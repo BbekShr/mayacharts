@@ -236,7 +236,7 @@ chart.spec = { type: "constellation", x: "account", y: ["spend", "tickets", "ten
 
 [The spec](#the-spec) · [Canonical examples](#canonical-examples) · [Modules](#modules) · [Global build](#global-build) · [Interactions](#interactions) · [Events](#events-and-two-way-sync) · [Export](#export) · [Frameworks](#frameworks) · [Embedding](#embedding-in-hosts) · [Theming](#theming) · [Security](#security) · [Accessibility](#accessibility) · [Performance](#performance) · [Errors](#errors) · [Development](#development) · [Support](#support)
 
-The full field reference is also on the website at [Docs](https://bbekshr.github.io/mayacharts/docs.html).
+The full field reference is also on the website at [Docs](https://bbekshr.github.io/mayacharts/docs.html). Migrating? See [coming from Chart.js](docs/coming-from-chartjs.md) and [coming from ECharts](docs/coming-from-echarts.md).
 
 ## The spec
 
@@ -950,6 +950,8 @@ img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
 ## Frameworks
 
+Runnable starters for React, Vue, Svelte and Next.js SSR are in [`examples/`](examples).
+
 **React 19**
 
 ```jsx
@@ -1245,6 +1247,17 @@ Known ceilings: left labels are cut at 40% width and bottom category labels at t
 
 See [STABILITY.md](STABILITY.md) for the full accessibility and performance envelope.
 
+## Browser support
+
+The last two versions of Chrome, Edge, Firefox and Safari, Firefox ESR, and iOS 17+. Two features are newer than that floor and each has a tested fallback (`e2e/browser-floor.spec.ts`):
+
+| Feature                | Fallback when `CSS.supports` says it is missing                                 |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| CSS anchor positioning | The tooltip is placed by measurement and clamped to its chart and the viewport. |
+| CSS `d` interpolation  | A changed line, area or ribbon crossfades instead of morphing.                  |
+
+The Popover API, `:has()` and the Web Animations API are required, with no fallback.
+
 ## Performance
 
 Upper bounds asserted by `test/perf.test.ts` for `render()` in Node (test thresholds, not measured timings; output is uncompressed SVG string length):
@@ -1342,6 +1355,10 @@ mayaCharts is free and MIT, built by one person with the Claude tokens counted a
 **[Support mayaCharts](https://bbekshr.github.io/mayacharts/support/)**
 
 You pick the amount. Tips buy no features or priority, and nothing in the library will ever sit behind a paywall.
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; every pull request needs a signed [contributor agreement](CLA.md).
 
 ## Versioning
 

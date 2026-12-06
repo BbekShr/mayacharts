@@ -6,6 +6,10 @@ The format is based on Keep a Changelog and adheres to semantic versioning. Brea
 
 ## Unreleased
 
+### Added
+
+- Browser floor documented (README, docs "Browser support") and tested: with CSS anchor positioning or CSS `d` interpolation hidden, the tooltip is still placed beside its mark by measurement and a changed path still crossfades (`e2e/browser-floor.spec.ts`). No runtime change: both fallbacks already existed.
+
 ### Changed
 
 - `dist/index.js` and `dist/element.js` are 4.6 KB gzip smaller (index 64.1 to 59.5 KB, element 88.6 to 84.1 KB): the text of validation errors (sentences, hints, the "did you mean" search) no longer ships in them. An error keeps its `code` and `path`; its `message` is now `mayacharts: spec.<path> (<code>)` and the errors.html link. The `<maya-chart>` element loads the full text from the new `dist/errors.js` (14.7 KB gzip, fetched only when a spec is invalid) and shows it in place of the short one. Message text was never public API. The global builds keep the full text and are unchanged. A host that calls `render()` directly gets the full text, hints included, from `import { explain } from "mayacharts/errors"`: `explain(spec)` returns the message, or an empty string for a valid spec.
