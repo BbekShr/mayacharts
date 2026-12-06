@@ -1244,6 +1244,17 @@ Known ceilings: left labels are cut at 40% width and bottom category labels at t
 
 See [STABILITY.md](STABILITY.md) for the full accessibility and performance envelope.
 
+## Browser support
+
+The last two versions of Chrome, Edge, Firefox and Safari, Firefox ESR, and iOS 17+. Two features are newer than that floor and each has a tested fallback (`e2e/browser-floor.spec.ts`):
+
+| Feature                | Fallback when `CSS.supports` says it is missing                                 |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| CSS anchor positioning | The tooltip is placed by measurement and clamped to its chart and the viewport. |
+| CSS `d` interpolation  | A changed line, area or ribbon crossfades instead of morphing.                  |
+
+The Popover API, `:has()` and the Web Animations API are required, with no fallback.
+
 ## Performance
 
 Upper bounds asserted by `test/perf.test.ts` for `render()` in Node (test thresholds, not measured timings; output is uncompressed SVG string length):
