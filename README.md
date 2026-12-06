@@ -949,6 +949,8 @@ img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
 ## Frameworks
 
+Runnable starters for React, Vue, Svelte and Next.js SSR are in [`examples/`](examples).
+
 **React 19**
 
 ```jsx
