@@ -38,6 +38,27 @@ jobs:
       - name: format:check
         run: npm run format:check
 
+  examples:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: build each example against the repo
+        run: |
+          for d in react vue svelte next-ssr; do
+            (cd examples/$d && npm ci && npm run build)
+          done
+
   e2e-chromium:
     needs: check
     runs-on: ubuntu-latest

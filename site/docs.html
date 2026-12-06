@@ -77,6 +77,7 @@
       <a href="#chart-types">Chart types</a>
       <a href="#element">The element</a>
       <a href="#theme-tokens">Theme tokens</a>
+      <a href="#browser-support">Browser support</a>
       <a href="#entry-points">Entry points</a>
       <a href="#errors">Errors</a>
       <a href="#known-ceilings">Known ceilings</a>
@@ -89,6 +90,16 @@
           The mayaCharts spec is plain JSON. Rule: <code>x</code> is always the category,
           <code>y</code> is always the value, whatever the orientation. <code>yDomain</code> is
           always the value axis.
+        </p>
+        <p>
+          Moving from another library? Migration guides map common configurations onto specs:
+          <a href="https://github.com/BbekShr/mayacharts/blob/main/docs/coming-from-chartjs.md"
+            >coming from Chart.js</a
+          >
+          and
+          <a href="https://github.com/BbekShr/mayacharts/blob/main/docs/coming-from-echarts.md"
+            >coming from ECharts</a
+          >.
         </p>
       </section>
 
@@ -2945,6 +2956,59 @@ await chart.settled; // drawn and still</code></pre>
           </tbody>
         </table>
       </section>
+      <section id="browser-support">
+        <h2>Browser support</h2>
+        <p>
+          The last two versions of Chrome, Edge, Firefox and Safari, Firefox ESR, and iOS 17+. The
+          element uses the Popover API, CSS anchor positioning, CSS <code>d</code> interpolation,
+          <code>:has()</code> and the Web Animations API. Two of these are newer than the floor, and
+          each has a tested fallback.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>When it is missing</th>
+              <th>What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CSS anchor positioning</td>
+              <td>Detected with <code>CSS.supports</code></td>
+              <td>
+                The tooltip is placed by measuring the mark and the tooltip, then clamped to its
+                chart and the viewport. Same placement rules, no CSS fallback list.
+              </td>
+            </tr>
+            <tr>
+              <td>CSS <code>d</code> interpolation</td>
+              <td>Detected with <code>CSS.supports</code></td>
+              <td>
+                A line, area or ribbon whose shape changes crossfades from the old outline to the
+                new one instead of morphing. Bars, points and everything else animate the same.
+              </td>
+            </tr>
+            <tr>
+              <td>Popover API, <code>:has()</code>, Web Animations</td>
+              <td>Not detected</td>
+              <td>Required. An older browser is outside the floor.</td>
+            </tr>
+            <tr>
+              <td><code>@scope</code></td>
+              <td>Chrome before 118, Safari before 17.4, Firefox before 146</td>
+              <td>
+                Only <code>render(spec, { id })</code> uses it. The element does not, and a chart
+                from <code>render(spec, { id })</code> in an older browser draws unstyled.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <code>e2e/browser-floor.spec.ts</code> hides each feature from <code>CSS.supports</code>
+          and asserts the tooltip still opens beside its mark and a changed path still crossfades.
+        </p>
+      </section>
       <section id="entry-points">
         <h2>Entry points, files and security</h2>
         <table>
@@ -2981,6 +3045,13 @@ await chart.settled; // drawn and still</code></pre>
               <td><code>mayacharts/host</code></td>
               <td>
                 <code>thoughtspot(viz, spec)</code> and <code>columns(table, spec)</code> adapters
+              </td>
+            </tr>
+            <tr>
+              <td><code>mayacharts/errors</code></td>
+              <td>
+                <code>explain(spec)</code>: the full text of a validation error, with hints, for
+                code that calls <code>render()</code> directly
               </td>
             </tr>
             <tr>
