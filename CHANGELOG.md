@@ -4,10 +4,15 @@ All notable changes to mayaCharts are documented here.
 
 The format is based on Keep a Changelog and adheres to semantic versioning. Breaking changes are called out explicitly pre-1.0.
 
-## Unreleased
+## 0.20.0 - 2026-12-05
 
 ### Added
 
+- `import { explain } from "mayacharts/errors"`: the full text of a validation error, with its hints, for code that calls `render()` directly (see Changed).
+- Runnable starters in `examples/` for React, Vue, Svelte and Next.js server rendering, each built in CI against the repository.
+- Migration guides: `docs/coming-from-chartjs.md` and `docs/coming-from-echarts.md`, spec for spec.
+- The site's Why page (`why.html`): each claim (strict CSP, server rendering, accessibility, scale, size, limits) with a live demo and a step to check it yourself. Its size figures are read from `dist/` at build time.
+- CONTRIBUTING.md, a contributor license agreement (CLA.md) and a pull request template.
 - Browser floor documented (README, docs "Browser support") and tested: with CSS anchor positioning or CSS `d` interpolation hidden, the tooltip is still placed beside its mark by measurement and a changed path still crossfades (`e2e/browser-floor.spec.ts`). No runtime change: both fallbacks already existed.
 
 ### Changed
