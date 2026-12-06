@@ -386,31 +386,60 @@ function group(s: ResolvedSpec, time: boolean) {
   const ci = new Map<string, number>();
   const cats: Cat[] = [];
   const acc: { rs: ReturnType<typeof agg>[]; a2: ReturnType<typeof agg> | undefined }[] = [];
-  for (const row of s.data) {
-    if (s.xType === "time" && row[s.x] == null) continue; // String(null) is a label, not a date
-    const c = String(row[s.x]);
-    const sk = s.series === null ? "" : String(row[s.series]);
-    let j = ms ? 0 : si.get(sk);
-    if (j === undefined) si.set(sk, (j = series.push(sk) - 1));
-    let k = ci.get(c);
-    if (k === undefined) {
-      ci.set(c, (k = cats.push({ label: c, vals: [] }) - 1));
-      acc.push({ rs: [], a2: s.y2 === null ? undefined : agg(s.aggregate) });
+  // One series, no y2, no ratio: totals in typed arrays, no reducer, acc or vals array per category.
+  // Same arithmetic as Reducer.add. Mean stays general (its Other bucket merges the reducers).
+  // ponytail: mean, series, y2 and ratio take the general pass below; NON-FEATURES.
+  const k0 = s.aggregate;
+  if (
+    !ms &&
+    s.series === null &&
+    s.y2 === null &&
+    !s.ratio &&
+    k0 !== "mean" &&
+    s.xType !== "time"
+  ) {
+    const A = new Float64Array(s.data.length);
+    const N = new Uint32Array(s.data.length);
+    for (const row of s.data) {
+      const c = String(row[s.x]);
+      let k = ci.get(c);
+      if (k === undefined) ci.set(c, (k = ci.size));
+      const v = row[s.y];
+      if (typeof v === "number")
+        A[k] = N[k]!++ && (k0 === "min" || k0 === "max") ? Math[k0](A[k]!, v) : A[k]! + v;
     }
-    const a = acc[k]!;
-    (ms ?? [s.y]).forEach((m, i) => {
-      feed((a.rs[ms ? i : j] ??= agg(s.aggregate, !!s.ratio)), row, m, s.ratio);
+    if (ci.size) series.push("");
+    for (const label of ci.keys()) {
+      const k = cats.length;
+      cats.push({ label, vals: [k0 === "count" ? N[k]! : N[k]! ? A[k]! : null] });
+    }
+  } else
+    for (const row of s.data) {
+      if (s.xType === "time" && row[s.x] == null) continue; // String(null) is a label, not a date
+      const c = String(row[s.x]);
+      const sk = s.series === null ? "" : String(row[s.series]);
+      let j = ms ? 0 : si.get(sk);
+      if (j === undefined) si.set(sk, (j = series.push(sk) - 1));
+      let k = ci.get(c);
+      if (k === undefined) {
+        ci.set(c, (k = cats.push({ label: c, vals: [] }) - 1));
+        acc.push({ rs: [], a2: s.y2 === null ? undefined : agg(s.aggregate) });
+      }
+      const a = acc[k]!;
+      (ms ?? [s.y]).forEach((m, i) => {
+        feed((a.rs[ms ? i : j] ??= agg(s.aggregate, !!s.ratio)), row, m, s.ratio);
+      });
+      if (s.y2 !== null) {
+        const v2 = row[s.y2];
+        if (typeof v2 === "number") a.a2!.add(v2);
+      }
+    }
+  if (acc.length)
+    cats.forEach((c, k) => {
+      c.vals = series.map((_, j) => acc[k]!.rs[j]?.value() ?? null);
+      c.y2 = acc[k]!.a2?.value() ?? null;
+      if (s.aggregate === "mean" || s.ratio) ((c.rs = acc[k]!.rs), (c.a2 = acc[k]!.a2));
     });
-    if (s.y2 !== null) {
-      const v2 = row[s.y2];
-      if (typeof v2 === "number") a.a2!.add(v2);
-    }
-  }
-  cats.forEach((c, k) => {
-    c.vals = series.map((_, j) => acc[k]!.rs[j]?.value() ?? null);
-    c.y2 = acc[k]!.a2?.value() ?? null;
-    if (s.aggregate === "mean" || s.ratio) ((c.rs = acc[k]!.rs), (c.a2 = acc[k]!.a2));
-  });
   let isTime = false;
   if (time && cats.length) {
     const ts: number[] = [];
