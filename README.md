@@ -236,7 +236,7 @@ chart.spec = { type: "constellation", x: "account", y: ["spend", "tickets", "ten
 
 [The spec](#the-spec) · [Canonical examples](#canonical-examples) · [Modules](#modules) · [Global build](#global-build) · [Interactions](#interactions) · [Events](#events-and-two-way-sync) · [Export](#export) · [Frameworks](#frameworks) · [Embedding](#embedding-in-hosts) · [Theming](#theming) · [Security](#security) · [Accessibility](#accessibility) · [Performance](#performance) · [Errors](#errors) · [Development](#development) · [Support](#support)
 
-The full field reference is also on the website at [Docs](https://bbekshr.github.io/mayacharts/docs.html).
+The full field reference is also on the website at [Docs](https://bbekshr.github.io/mayacharts/docs.html). Migrating? See [coming from Chart.js](docs/coming-from-chartjs.md) and [coming from ECharts](docs/coming-from-echarts.md).
 
 ## The spec
 
