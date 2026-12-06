@@ -20,7 +20,7 @@ The following are covered by semantic versioning:
 - Spec: chart types `boxplot`, `funnel`, `weave`, `units`, `orbit`, `constellation` and `gauge` and `list`, `stack: "percent"`, and `colorBy` thresholds `{ target, warn, better }`
 - `mayacharts/host` (`maya.host` in the global builds): the adapter function names and the spec they return
 - Class names: `.maya-*` available for host styling
-- Exported functions and values: `render`, `renderShell`, `renderParts`, `validateSpec`, `registerTheme`, `css` (the stylesheet string, the same text as `theme.css`)
+- Exported functions and values: `render`, `renderShell`, `renderParts`, `validateSpec`, `registerTheme`, `css` (the stylesheet string, the same text as `theme.css`), and `explain` from `mayacharts/errors` (the full validation message for a spec, or an empty string)
 - Render options: `width`, `height`, `view`, `selected`, `nonce` (renderShell), `id` (render only; a scoped, collision-free light-DOM SVG), `stylesheet` (renderShell only; link one shared sheet instead of inlining it) and `static` (render and renderShell; drops hover targets)
 - `mayacharts/themes`: the `themes` object and its theme names, registered on import and as `maya.themes` in `maya.global.js` (token values may be retuned in any minor version)
 - Data identity: the row pass is cached per `spec.data` array, so a host that edits a middle row in place must pass a new array to see the change; a different length, first row or last row is noticed. `Parts.warnings` lists what the chart did on its own (the bar roll-up into Other)

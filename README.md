@@ -4,7 +4,7 @@
 
 **The browser is the chart engine.**
 
-Twenty-eight chart types from one JSON spec. About 88 KB, zero dependencies,<br>accessible and server-rendered by default.
+Twenty-eight chart types from one JSON spec. About 84 KB, zero dependencies,<br>accessible and server-rendered by default.
 
 [![npm](https://img.shields.io/npm/v/mayacharts?color=1d4ed8&label=npm)](https://www.npmjs.com/package/mayacharts) [![gzip](https://img.shields.io/bundlejs/size/mayacharts?color=1d4ed8)](https://bundlejs.com/?q=mayacharts) [![dependencies](https://img.shields.io/badge/dependencies-0-1d4ed8)](package.json) [![license](https://img.shields.io/npm/l/mayacharts?color=1d4ed8)](LICENSE) [![support](https://img.shields.io/badge/support-mayaCharts-635bff?logo=githubsponsors&logoColor=ff6b81)](https://bbekshr.github.io/mayacharts/support/)
 
@@ -42,7 +42,7 @@ One dot per customer, and the same dots fly between a waffle, bars and a spend s
 
 ## Why mayaCharts
 
-- **Small.** Thirteen chart types with tooltips, drill, zoom, selection and animation in about 88 KB gzip, with no runtime dependencies. Fifteen more types (treemap, sunburst, sankey, chord, marimekko, waffle, radial, gauge, hexmap, boxplot, funnel, weave, units, orbit, constellation) are optional modules of 2.5 to 6.1 KB each.
+- **Small.** Thirteen chart types with tooltips, drill, zoom, selection and animation in about 84 KB gzip, with no runtime dependencies. Fifteen more types (treemap, sunburst, sankey, chord, marimekko, waffle, radial, gauge, hexmap, boxplot, funnel, weave, units, orbit, constellation) are optional modules of 2.5 to 6.1 KB each.
 - **Passes the enterprise checklist.** Works under a strict CSP with Trusted Types, meets WCAG 2.2 AA (axe-clean in light and dark), supports RTL, and every user-visible string is localisable.
 - **Renders on the server.** `render(spec)` is a pure function that returns an SVG string in Node or any runtime without a DOM. `renderShell` returns a full chart that works before any JavaScript loads.
 - **One JSON spec.** No callbacks in the config, so a spec can be stored in a database, sent over the wire, or written by an LLM. A [JSON Schema](schema.json) and [llms.txt](llms.txt) ship with the package.
@@ -820,6 +820,7 @@ Host adapters for BI tiles are in `mayacharts/host`, see [Embedding in hosts](#e
 | Registers `<maya-chart>` and the thirteen core types                                                                                   | `mayacharts/element`           |
 | One of the nine modules above; importing it registers its types                                                                        | `mayacharts/<module>`          |
 | `thoughtspot(viz, spec)` and `columns(table, spec)` adapters                                                                           | `mayacharts/host`              |
+| `explain(spec)`: the full text of a validation error, with hints (the ES builds throw a short message)                                 | `mayacharts/errors`            |
 | `themes`: 18 ready-made token sets as plain data, registered by name on import (`maya.themes` in `maya.global.js`)                     | `mayacharts/themes`            |
 | The stylesheet as a file, for hosts that cannot run script                                                                             | `mayacharts/theme.css`         |
 | JSON Schema of the spec, for editors and LLMs                                                                                          | `mayacharts/schema.json`       |
@@ -1274,6 +1275,19 @@ Animation skips above 1500 marks. The 10000-mark hard cap names the count and th
 ## Errors
 
 Every error is a `MayaSpecError` with `{code, path, message}`, and the message links to [errors.html](site/errors.html) with a one-paragraph cause and a fixed example. The `maya-error` event carries the same three fields.
+
+To keep `mayacharts` and `mayacharts/element` small, their validation messages are one line: `mayacharts: spec.<path> (<code>)` and the link. The element fetches the full sentences and "did you mean" hints on its own. Code that calls `render()` directly gets them from `explain`:
+
+```js
+import { render } from "mayacharts";
+import { explain } from "mayacharts/errors";
+
+try {
+  svg = render(spec);
+} catch (e) {
+  console.error(explain(spec) || e.message);
+}
+```
 
 | Code                                                                                        | Cause                                                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
