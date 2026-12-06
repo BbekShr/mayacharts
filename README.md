@@ -820,6 +820,7 @@ Host adapters for BI tiles are in `mayacharts/host`, see [Embedding in hosts](#e
 | Registers `<maya-chart>` and the thirteen core types                                                                                   | `mayacharts/element`           |
 | One of the nine modules above; importing it registers its types                                                                        | `mayacharts/<module>`          |
 | `thoughtspot(viz, spec)` and `columns(table, spec)` adapters                                                                           | `mayacharts/host`              |
+| `explain(spec)`: the full text of a validation error, with hints (the ES builds throw a short message)                                 | `mayacharts/errors`            |
 | `themes`: 18 ready-made token sets as plain data, registered by name on import (`maya.themes` in `maya.global.js`)                     | `mayacharts/themes`            |
 | The stylesheet as a file, for hosts that cannot run script                                                                             | `mayacharts/theme.css`         |
 | JSON Schema of the spec, for editors and LLMs                                                                                          | `mayacharts/schema.json`       |
@@ -1261,6 +1262,19 @@ Animation skips above 1500 marks. The 10000-mark hard cap names the count and th
 ## Errors
 
 Every error is a `MayaSpecError` with `{code, path, message}`, and the message links to [errors.html](site/errors.html) with a one-paragraph cause and a fixed example. The `maya-error` event carries the same three fields.
+
+To keep `mayacharts` and `mayacharts/element` small, their validation messages are one line: `mayacharts: spec.<path> (<code>)` and the link. The element fetches the full sentences and "did you mean" hints on its own. Code that calls `render()` directly gets them from `explain`:
+
+```js
+import { render } from "mayacharts";
+import { explain } from "mayacharts/errors";
+
+try {
+  svg = render(spec);
+} catch (e) {
+  console.error(explain(spec) || e.message);
+}
+```
 
 | Code                                                                                        | Cause                                                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

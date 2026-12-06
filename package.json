@@ -87,6 +87,10 @@
       "types": "./dist/host.d.ts",
       "default": "./dist/host.js"
     },
+    "./errors": {
+      "types": "./dist/core/explain.d.ts",
+      "default": "./dist/errors.js"
+    },
     "./global": "./dist/maya.global.js",
     "./theme.css": "./dist/theme.css",
     "./schema.json": "./schema.json"
